@@ -9,7 +9,7 @@ coverage/
 !.env.example
 .netlify/
 deliverables_video/
-data/
+/data/
 _inspect_raw/
 workspace/
 *.mp4
