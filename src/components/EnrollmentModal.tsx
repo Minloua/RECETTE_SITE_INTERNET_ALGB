@@ -502,7 +502,7 @@ export const EnrollmentModal: React.FC = () => {
                         required
                         value={tel}
                         onChange={(e) => setTel(e.target.value)}
-                        placeholder="+225 07 XX XX XX XX"
+                        placeholder="+225 07 00 00 00 00"
                         className={`${inputClass} font-mono`}
                       />
                     </div>
@@ -516,7 +516,7 @@ export const EnrollmentModal: React.FC = () => {
                         required
                         value={wa}
                         onChange={(e) => setWa(e.target.value)}
-                        placeholder="+225 07 XX XX XX XX"
+                        placeholder="+225 07 00 00 00 00"
                         className={`${inputClass} font-mono`}
                       />
                     </div>

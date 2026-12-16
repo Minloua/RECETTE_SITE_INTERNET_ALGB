@@ -153,7 +153,17 @@ export function createApiApp(): Express {
       members: sanitizedMembers,
       promotions: db.promotions,
       projects: db.projects,
-      jobOffers: canSeeCareers ? db.jobOffers : db.jobOffers.map((j) => ({ ...j, contactEmail: '' })),
+      jobOffers: canSeeCareers
+        ? db.jobOffers
+        : db.jobOffers.map((j) => ({
+            ...j,
+            contactEmail: '',
+            contactPhone: '',
+            applicationUrl: '',
+            applicationSubject: '',
+            applicationDocuments: [],
+            applicationInstructions: '',
+          })),
       news: db.news,
       events: db.events,
       transactions: scopedTransactions,
@@ -1136,14 +1146,12 @@ export function createApiApp(): Express {
         }
         break;
       case 'jobApplications':
-        if (!session) {
-          res.status(401).json({ ok: false, error: 'Authentification requise.' });
-          return;
-        }
-        if (Array.isArray(data)) {
-          db.jobApplications = data as JobApplicationRecord[];
-        }
-        break;
+        res.status(403).json({
+          ok: false,
+          error:
+            'Il est impossible de postuler directement sur le site. Utilisez les coordonnées et modalités figurant dans l’offre.',
+        });
+        return;
       case 'resetDemo':
         if (!isAdmin) {
           res.status(403).json({ ok: false, error: 'Seul un administrateur peut réinitialiser la base.' });

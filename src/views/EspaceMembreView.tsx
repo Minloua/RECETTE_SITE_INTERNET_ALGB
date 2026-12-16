@@ -57,6 +57,7 @@ export const EspaceMembreView: React.FC = () => {
     settings,
     mentorshipRequests,
     updateMentorshipRequestStatus,
+    jobOffers,
     jobApplications,
     theme,
     updateMyPrivacy,
@@ -160,7 +161,7 @@ export const EspaceMembreView: React.FC = () => {
           </h2>
           <p className="text-xs sm:text-sm text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
             Identifiez-vous avec votre credential personnel attribué par l’Administration ALGB pour
-            consulter votre statut de cotisation, vos demandes de mentorat et vos candidatures.
+            consulter votre statut de cotisation, vos demandes de mentorat et les offres Carrières.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
@@ -250,7 +251,7 @@ export const EspaceMembreView: React.FC = () => {
     { id: 'COTISATIONS', label: 'Cotisations & Quitus', icon: <CreditCard className="w-4 h-4" /> },
     {
       id: 'MENTORAT_CANDIDATURES',
-      label: 'Mentorat & Candidatures',
+      label: 'Mentorat & Carrières',
       icon: <Briefcase className="w-4 h-4" />,
     },
     { id: 'PROFIL', label: 'Édition du profil', icon: <User className="w-4 h-4" /> },
@@ -484,10 +485,10 @@ export const EspaceMembreView: React.FC = () => {
                   </div>
                   <div className="bg-white dark:bg-[#1e1e1c] rounded-xl p-5 shadow-editorial border border-black/5 dark:border-white/10">
                     <span className="text-[11px] uppercase tracking-wider font-semibold text-[#4A4A48] dark:text-zinc-400">
-                      Candidatures suivies
+                      Offres Carrières actives
                     </span>
                     <div className="text-2xl font-heading font-bold text-[#C2410C] dark:text-orange-400 mt-1 tabular-nums">
-                      {trackedApplications.length}
+                      {jobOffers.length}
                     </div>
                   </div>
                 </div>
@@ -574,12 +575,12 @@ export const EspaceMembreView: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Candidatures suivies */}
+                  {/* Opportunités Carrières */}
                   <div className="bg-white dark:bg-[#1e1e1c] rounded-xl p-6 shadow-editorial border border-black/5 dark:border-white/10 space-y-4">
                     <div className="flex items-center justify-between pb-3 border-b border-black/10 dark:border-white/10">
                       <h3 className="text-base font-heading font-bold text-[#141413] dark:text-white flex items-center gap-2">
                         <Briefcase className="w-4 h-4 text-[#C2410C] dark:text-orange-400" />
-                        <span>Candidatures suivies</span>
+                        <span>Opportunités Carrières</span>
                       </h3>
                       <button
                         type="button"
@@ -590,27 +591,32 @@ export const EspaceMembreView: React.FC = () => {
                       </button>
                     </div>
 
-                    {trackedApplications.length === 0 ? (
+                    {!isCurrentMemberUpToDate ? (
                       <p className="text-xs text-[#4A4A48] dark:text-zinc-400">
-                        Aucune candidature enregistrée. Postulez depuis la rubrique Carrières.
+                        Régularisez votre cotisation pour consulter les offres Carrières et les
+                        coordonnées de candidature directe auprès des recruteurs.
                       </p>
                     ) : (
                       <div className="space-y-3">
-                        {trackedApplications.slice(0, 3).map((app) => (
+                        <p className="text-[11px] text-[#4A4A48] dark:text-zinc-400">
+                          Aucune candidature ne s’effectue sur le site : retrouvez les coordonnées et
+                          pièces demandées directement dans chaque fiche de poste.
+                        </p>
+                        {jobOffers.slice(0, 3).map((job) => (
                           <div
-                            key={app.id}
+                            key={job.id}
                             className="p-3.5 rounded-lg bg-[#F8F8F6] dark:bg-[#141413] border border-black/5 dark:border-white/10 space-y-1.5"
                           >
                             <div className="flex items-center justify-between gap-2 text-xs">
                               <span className="font-semibold text-[#141413] dark:text-white truncate">
-                                {app.jobTitle}
+                                {job.title}
                               </span>
                               <span className="px-2 py-0.5 rounded bg-[#FFF7ED] text-[#C2410C] text-[10px] font-semibold shrink-0">
-                                {app.status.replace('_', ' ')}
+                                {job.type}
                               </span>
                             </div>
                             <div className="text-[11px] text-[#4A4A48] dark:text-zinc-400">
-                              {app.company} · {app.contractType} · Déposée le {app.appliedAt}
+                              {job.company} · Contact : {job.contactEmail} · Clôture : {job.deadline}
                             </div>
                           </div>
                         ))}
@@ -812,30 +818,49 @@ export const EspaceMembreView: React.FC = () => {
                 </div>
 
                 <div className="bg-white dark:bg-[#1e1e1c] rounded-xl p-6 sm:p-8 shadow-editorial border border-black/5 dark:border-white/10 space-y-4">
-                  <h2 className="text-xl font-heading font-bold text-[#141413] dark:text-white">
-                    Candidatures Carrières suivies ({trackedApplications.length})
-                  </h2>
-                  <div className="space-y-3">
-                    {trackedApplications.map((app) => (
-                      <div
-                        key={app.id}
-                        className="p-4 rounded-xl bg-[#F8F8F6] dark:bg-[#141413] border border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="space-y-1">
-                          <div className="text-sm font-heading font-bold text-[#141413] dark:text-white">
-                            {app.jobTitle}
-                          </div>
-                          <div className="text-xs text-[#4A4A48] dark:text-zinc-300">
-                            {app.company} ({app.contractType}) · Envoyée le {app.appliedAt}
-                          </div>
-                          <p className="text-xs text-[#4A4A48] dark:text-zinc-400 italic">« {app.note} »</p>
-                        </div>
-                        <span className="px-3 py-1 rounded-lg bg-[#FFF7ED] text-[#C2410C] text-xs font-semibold self-start sm:self-center">
-                          {app.status.replace('_', ' ')}
-                        </span>
-                      </div>
-                    ))}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-xl font-heading font-bold text-[#141413] dark:text-white">
+                      Carrières & Modalités de candidature directe
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('reseau')}
+                      className="px-4 py-2 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold cursor-pointer"
+                    >
+                      Consulter les offres Carrières
+                    </button>
                   </div>
+                  <p className="text-xs text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
+                    Il est impossible de postuler directement sur le site : toutes les informations
+                    nécessaires (e-mail ou portail recruteur, téléphone, objet recommandé, pièces à
+                    fournir et date limite) sont affichées dans chaque offre de la rubrique Carrières.
+                  </p>
+                  {trackedApplications.length > 0 && (
+                    <div className="space-y-3 pt-2">
+                      <div className="text-xs font-semibold text-[#141413] dark:text-white">
+                        Historique archivé ({trackedApplications.length})
+                      </div>
+                      {trackedApplications.map((app) => (
+                        <div
+                          key={app.id}
+                          className="p-4 rounded-xl bg-[#F8F8F6] dark:bg-[#141413] border border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="space-y-1">
+                            <div className="text-sm font-heading font-bold text-[#141413] dark:text-white">
+                              {app.jobTitle}
+                            </div>
+                            <div className="text-xs text-[#4A4A48] dark:text-zinc-300">
+                              {app.company} ({app.contractType}) · Envoyée le {app.appliedAt}
+                            </div>
+                            <p className="text-xs text-[#4A4A48] dark:text-zinc-400 italic">« {app.note} »</p>
+                          </div>
+                          <span className="px-3 py-1 rounded-lg bg-[#FFF7ED] text-[#C2410C] text-xs font-semibold self-start sm:self-center">
+                            {app.status.replace('_', ' ')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

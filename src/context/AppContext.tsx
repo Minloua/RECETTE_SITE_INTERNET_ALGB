@@ -380,7 +380,6 @@ interface AppContextType {
   submitMentorshipRequest: (params: { mentorId: string; objective: string }) => MentorshipRequestRecord | null;
   updateMentorshipRequestStatus: (requestId: string, status: MentorshipRequestRecord['status']) => void;
   becomeMentor: (params: { currentRole?: string; company?: string; bio?: string; availabilities?: string[] }) => void;
-  applyToJobOffer: (params: { jobId: string; note: string }) => JobApplicationRecord | null;
   submitPatronageDonation: (params: {
     amountFcfa: number;
     frequency: 'PONCTUEL' | 'MENSUEL';
@@ -1853,81 +1852,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       'Candidature Mentor enregistrée',
       'Connectez-vous ou finalisez votre adhésion pour activer votre badge Mentor sur votre fiche.'
     );
-  };
-
-  const applyToJobOffer = (params: {
-    jobId: string;
-    note: string;
-  }): JobApplicationRecord | null => {
-    if (!UNRESTRICTED_ACCESS_OVERRIDE && (currentRole === 'VISITEUR' || !activeCredential)) {
-      addToast(
-        'warning',
-        'Accès réservé aux membres à jour',
-        'L’encart « Carrières au cœur du réseau » et le dépôt de candidature sont réservés aux membres connectés à jour de leur cotisation.',
-        {
-          badge: 'Règle Carrières ALGB',
-          actionLabel: 'Se connecter →',
-          onAction: () => openAuthModal('reseau'),
-        }
-      );
-      return null;
-    }
-
-    if (!UNRESTRICTED_ACCESS_OVERRIDE && (!currentUser || !isCurrentMemberUpToDate)) {
-      addToast(
-        'warning',
-        'Cotisation non à jour',
-        'Régularisez votre cotisation pour accéder aux offres « Carrières au cœur du réseau » et postuler.',
-        {
-          badge: 'Cotisation requise',
-          actionLabel: 'Régulariser →',
-          onAction: () => {
-            if (currentUser) {
-              openPaymentModal({
-                type: 'COTISATION_MENSUELLE',
-                selectedMonths: currentMemberFinancialSummary?.overdueMonths,
-              });
-            } else {
-              setActiveTab('espace-membre');
-            }
-          },
-        }
-      );
-      return null;
-    }
-
-    const job = jobOffers.find((j) => j.id === params.jobId);
-    if (!job) return null;
-
-    const effectiveUser = currentUser || (UNRESTRICTED_ACCESS_OVERRIDE ? members[0] || null : null);
-    const applicantName = effectiveUser
-      ? `${effectiveUser.firstName} ${effectiveUser.lastName}`
-      : activeCredential?.displayName || 'Candidat ALGB';
-
-    const newApp: JobApplicationRecord = {
-      id: `japp-${Date.now().toString().slice(-5)}`,
-      jobId: job.id,
-      jobTitle: job.title,
-      company: job.company,
-      contractType: job.type,
-      applicantId: effectiveUser?.id || 'mem-guest',
-      applicantName,
-      note: params.note.trim(),
-      status: 'TRANSMISE',
-      appliedAt: new Date().toISOString().split('T')[0],
-    };
-
-    setJobApplications((prev) => {
-      const next = [newApp, ...prev];
-      void syncServerSlice('jobApplications', next);
-      return next;
-    });
-    addToast(
-      'success',
-      'Candidature transmise',
-      `Votre dossier pour « ${job.title} » chez ${job.company} a été envoyé à ${job.postedBy} et ajouté à votre suivi.`
-    );
-    return newApp;
   };
 
   const submitPatronageDonation = (params: {
@@ -3709,7 +3633,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         submitMentorshipRequest,
         updateMentorshipRequestStatus,
         becomeMentor,
-        applyToJobOffer,
         submitPatronageDonation,
         newsletterSubscribers,
         subscribeNewsletter,

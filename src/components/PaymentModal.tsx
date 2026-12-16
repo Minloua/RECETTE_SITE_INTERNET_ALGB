@@ -552,7 +552,7 @@ export const PaymentModal: React.FC = () => {
                     required
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="+225 07 XX XX XX XX"
+                    placeholder="+225 07 00 00 00 00"
                     className="w-full bg-[#F8F8F6] dark:bg-[#141413] border border-[#141413]/15 dark:border-white/15 focus:border-[#F2B705] focus:bg-white dark:focus:bg-[#1e1e1c] rounded-lg p-2.5 text-[#141413] dark:text-white font-mono focus:outline-none"
                   />
                 </div>

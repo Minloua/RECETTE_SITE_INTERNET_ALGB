@@ -92,7 +92,7 @@ export const ContactView: React.FC = () => {
                   <Phone className="w-5 h-5 text-[#141413] dark:text-[#F2B705] shrink-0" />
                   <div>
                     <strong className="text-[#141413] dark:text-white block font-semibold">Lignes Téléphoniques :</strong>
-                    <span className="font-mono text-[#4A4A48] dark:text-zinc-400">+225 27 22 40 12 00 / 07 08 09 10 11</span>
+                    <span className="font-mono text-[#4A4A48] dark:text-zinc-400">+225 27 00 00 00 00 / 07 00 00 00 00</span>
                   </div>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export const ContactView: React.FC = () => {
                     </label>
                     <input
                       type="tel"
-                      placeholder="+225 07 XX XX XX XX"
+                      placeholder="+225 07 00 00 00 00"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full bg-[#F8F8F6] dark:bg-[#141413] border border-[#141413]/15 dark:border-white/15 focus:border-[#F2B705] rounded-lg p-2.5 text-[#141413] dark:text-white placeholder-[#4A4A48]/60 dark:placeholder-zinc-500 focus:outline-none font-mono transition-colors"

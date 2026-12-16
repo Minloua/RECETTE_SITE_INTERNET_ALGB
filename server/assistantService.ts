@@ -209,7 +209,7 @@ DONNÉES INSTITUTIONNELLES ACTUELLES :
 - Secrétaire Général : ${s.secretaryGeneralName || 'Secrétariat Général ALGB'}
 - Trésorier Général : ${s.treasurerName || 'Trésorerie ALGB'}
 - Siège social : ${s.headquartersAddress || 'Lycée Classique / de Garçons de Bingerville, Côte d’Ivoire'}
-- Email officiel : ${s.officialEmail || 'contact@algb-bingerville.org'} | Téléphone : ${s.officialPhone || '+225 27 22 40 31 00'}
+- Email officiel : ${s.officialEmail || 'contact@algb-bingerville.org'} | Téléphone : ${s.officialPhone || '+225 27 00 00 00 00'}
 - Statistiques portail : ${snapshot?.stats?.membersCount ?? 'Plusieurs'} membres inscrits répartis sur ${snapshot?.stats?.promotionsCount ?? 'plusieurs'} promotions.
 - Profil consultant actuellement l'assistant : ${snapshot?.currentRole || 'VISITEUR'}${snapshot?.currentUserLabel ? ` (${snapshot.currentUserLabel})` : ''}.
 
@@ -328,7 +328,7 @@ export function buildLocalAssistantReply(
     `• Les prochains événements et actualités (${snapshot?.events?.length ?? 0} événement(s) à l'agenda)`,
     `• Les projets du Lycée et le mécénat (${snapshot?.projects?.length ?? 0} projet(s) suivi(s))`,
     `• L'Espace Membre, la carte QR Code, le Mentorat et l'Annuaire des Promotions.`,
-    `Pour toute demande spécifique, contactez le secrétariat : ${s.officialEmail || 'contact@algb-bingerville.org'} (${s.officialPhone || '+225 27 22 40 31 00'}).`,
+    `Pour toute demande spécifique, contactez le secrétariat : ${s.officialEmail || 'contact@algb-bingerville.org'} (${s.officialPhone || '+225 27 00 00 00 00'}).`,
   ].join('\n');
 }
 

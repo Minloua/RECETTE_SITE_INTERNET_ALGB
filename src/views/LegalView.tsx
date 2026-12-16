@@ -126,7 +126,7 @@ export const LegalView: React.FC = () => {
                   <p className="font-semibold text-[#141413] dark:text-white">
                     Le Bureau Exécutif National de l’ALGB
                   </p>
-                  <p className="text-xs font-mono">{settings.officialEmail} · +225 27 22 40 12 00</p>
+                  <p className="text-xs font-mono">{settings.officialEmail} · +225 27 00 00 00 00</p>
                 </div>
               </div>
 
@@ -249,7 +249,7 @@ export const LegalView: React.FC = () => {
                 </h2>
                 <p>
                   Conformément au Règlement Intérieur adopté en Assemblée Générale, la consultation
-                  intégrale et le dépôt de candidatures dans les rubriques{' '}
+                  intégrale des offres et des coordonnées de candidature directe dans les rubriques{' '}
                   <strong>Carrières au cœur du réseau</strong>, <strong>Trouver un Mentor</strong> et{' '}
                   <strong>Collège des Parrains</strong> sont réservés aux membres connectés et à jour de
                   leur cotisation annuelle {settings.fiscalYear}.

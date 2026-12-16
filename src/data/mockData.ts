@@ -128,6 +128,11 @@ export interface JobOffer {
   description: string;
   requirements: string[];
   contactEmail: string;
+  contactPhone?: string;
+  applicationUrl?: string;
+  applicationSubject?: string;
+  applicationDocuments?: string[];
+  applicationInstructions?: string;
 }
 
 export interface NewsItem {
@@ -291,7 +296,7 @@ export const INITIAL_SETTINGS: AssociationSettings = {
   treasurerName: 'Idriss Coulibaly',
   headquartersAddress: 'BP 24 Bingerville — Plateau de l’Allée des Palmiers, Côte d’Ivoire',
   officialEmail: 'secretariat@algb-bingerville.ci',
-  officialPhone: '+225 27 22 40 31 00',
+  officialPhone: '+225 27 00 00 00 00',
   droitAdhesionAmount: 10000,
   cotisationMensuelleAmount: 5000,
   currency: 'FCFA',
@@ -522,8 +527,8 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     commune: 'Cocody',
     country: "Côte d'Ivoire",
     email: 'amadou.toure@algb-alumni.ci',
-    phone: '+225 07 08 11 22 33',
-    whatsapp: '+225 07 08 11 22 33',
+    phone: '+225 07 00 00 00 00',
+    whatsapp: '+225 07 00 00 00 00',
     linkedin: 'https://linkedin.com',
     isMentor: true,
     isRegistered: true,
@@ -566,8 +571,8 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     commune: 'Marcory',
     country: "Côte d'Ivoire",
     email: 'superadmin@algb.ci',
-    phone: '+225 07 45 20 10 90',
-    whatsapp: '+225 07 45 20 10 90',
+    phone: '+225 07 00 00 00 00',
+    whatsapp: '+225 07 00 00 00 00',
     isMentor: true,
     isRegistered: true,
     membershipStatus: 'A_JOUR',
@@ -608,8 +613,8 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     commune: 'Centre-ville',
     country: "Côte d'Ivoire",
     email: 'admin@algb.ci',
-    phone: '+225 05 05 33 44 55',
-    whatsapp: '+225 05 05 33 44 55',
+    phone: '+225 05 00 00 00 00',
+    whatsapp: '+225 05 00 00 00 00',
     isMentor: true,
     isRegistered: true,
     membershipStatus: 'A_JOUR',
@@ -650,7 +655,7 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     commune: 'Plateau',
     country: "Côte d'Ivoire",
     email: 'comm@algb.ci',
-    phone: '+225 01 41 22 99 00',
+    phone: '+225 01 00 00 00 00',
     isMentor: false,
     isRegistered: true,
     membershipStatus: 'A_JOUR',
@@ -689,8 +694,8 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     commune: 'Cocody',
     country: "Côte d'Ivoire",
     email: 'stephane.kassi@algb-alumni.ci',
-    phone: '+225 07 79 44 12 08',
-    whatsapp: '+225 07 79 44 12 08',
+    phone: '+225 07 00 00 00 00',
+    whatsapp: '+225 07 00 00 00 00',
     isMentor: false,
     isRegistered: true,
     membershipStatus: 'A_JOUR',
@@ -729,8 +734,8 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     commune: 'Plateau',
     country: "Côte d'Ivoire",
     email: 'tresorier@algb.ci',
-    phone: '+225 07 09 66 55 44',
-    whatsapp: '+225 07 09 66 55 44',
+    phone: '+225 07 00 00 00 00',
+    whatsapp: '+225 07 00 00 00 00',
     isMentor: true,
     isRegistered: true,
     membershipStatus: 'A_JOUR',
@@ -770,7 +775,7 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     city: 'Paris',
     country: 'France',
     email: 'patrick.drogba@algb-diaspora.org',
-    phone: '+33 6 12 34 56 78',
+    phone: '+33 6 00 00 00 00',
     isMentor: true,
     isRegistered: true,
     membershipStatus: 'A_JOUR',
@@ -808,7 +813,7 @@ export const INITIAL_MEMBERS: AlumniMember[] = [
     city: 'Dakar',
     country: 'Sénégal',
     email: 'koffi.nguessan@algb-alumni.ci',
-    phone: '+221 77 450 11 22',
+    phone: '+221 77 00 00 00 00',
     isMentor: false,
     isRegistered: true,
     membershipStatus: 'EN_ATTENTE',
@@ -1053,6 +1058,16 @@ export const INITIAL_JOB_OFFERS: JobOffer[] = [
       'Maîtrise des architectures de paiement temps réel',
     ],
     contactEmail: 'recrutement@fintechwa.ci',
+    contactPhone: '+225 07 00 00 00 00',
+    applicationUrl: 'https://carrieres.fintechwa.ci/offres/lead-cloud-devsecops',
+    applicationSubject: '[ALGB-2026] Candidature Lead Cloud & DevSecOps Engineer',
+    applicationDocuments: [
+      'CV détaillé au format PDF',
+      'Lettre de motivation précisant votre disponibilité',
+      'Certifications Cloud / liens vers réalisations techniques',
+    ],
+    applicationInstructions:
+      'Aucune candidature ne se fait sur le portail ALGB. Adressez directement votre dossier par e-mail à recrutement@fintechwa.ci ou via le lien de l’entreprise avant le 20 décembre 2026 en mentionnant votre promotion ALGB.',
   },
   {
     id: 'job-002',
@@ -1072,6 +1087,15 @@ export const INITIAL_JOB_OFFERS: JobOffer[] = [
       '10 ans d’expérience en direction financière bancaire',
     ],
     contactEmail: 'carrieres-exec@algb-alumni.ci',
+    contactPhone: '+225 05 00 00 00 00',
+    applicationSubject: '[EXEC-ALGB] Candidature Directeur Contrôle de Gestion & Risques',
+    applicationDocuments: [
+      'CV exécutif complet (PDF)',
+      'Note de motivation et synthèse de vos réalisations UEMOA',
+      'Deux références professionnelles vérifiables',
+    ],
+    applicationInstructions:
+      'Transmission directe et confidentielle auprès de la direction recrutement à carrieres-exec@algb-alumni.ci avant le 31 décembre 2026 (objet recommandé ci-contre).',
   },
   {
     id: 'job-003',
@@ -1091,6 +1115,15 @@ export const INITIAL_JOB_OFFERS: JobOffer[] = [
       'Maîtrise d’AutoCAD, Civil 3D et suivi de chantier',
     ],
     contactEmail: 'stages-btp@algb-alumni.ci',
+    contactPhone: '+225 01 00 00 00 00',
+    applicationSubject: '[ALTERNANCE-BTP] Candidature Ingénieur Travaux Génie Civil',
+    applicationDocuments: [
+      'CV actualisé (PDF)',
+      'Lettre de motivation',
+      'Calendrier d’alternance de votre école et derniers relevés académiques',
+    ],
+    applicationInstructions:
+      'Regroupez toutes les pièces en un seul fichier PDF et envoyez-le directement par e-mail à stages-btp@algb-alumni.ci en indiquant votre ville de mobilité (Yamoussoukro ou Abidjan).',
   },
   {
     id: 'job-004',
@@ -1110,6 +1143,15 @@ export const INITIAL_JOB_OFFERS: JobOffer[] = [
       'Python, SQL, scikit-learn et visualisation de données',
     ],
     contactEmail: 'data-talents@algb-alumni.ci',
+    applicationUrl: 'https://recrutement.groupebcp.ci/stages/data-science-scoring',
+    applicationSubject: '[STAGE-DATA] Candidature Data Science & Scoring Crédit',
+    applicationDocuments: [
+      'CV détaillé (PDF)',
+      'Lettre de motivation mentionnant votre promotion ALGB',
+      'Dates de stage souhaitées et accord de convention de votre établissement',
+    ],
+    applicationInstructions:
+      'Envoyez votre dossier complet par e-mail à data-talents@algb-alumni.ci ou déposez-le sur la page dédiée du recruteur avant le 28 décembre 2026.',
   },
 ];
 

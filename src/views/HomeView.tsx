@@ -61,8 +61,8 @@ export const HomeView: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] text-[#F2B705] font-semibold">
-                <GraduationCap className="w-4 h-4" />
-                <span>Réseau Officiel · Bingerville & Diaspora</span>
+                <GraduationCap className="w-4 h-4 shrink-0" />
+                <span>Réseau Officiel - Amicale des Anciens Élèves du Lycée de Garçons de Bingerville</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-heading font-bold text-white leading-[1.12] tracking-tight">
@@ -212,6 +212,17 @@ export const HomeView: React.FC = () => {
                     <p className="text-xs text-[#4A4A48] dark:text-zinc-300 line-clamp-2 leading-relaxed">
                       {job.description}
                     </p>
+
+                    <div className="text-[11px] text-[#4A4A48] dark:text-zinc-400 bg-[#FFF7ED] dark:bg-[#261a14] border border-[#C2410C]/15 rounded-lg px-3 py-2 space-y-0.5">
+                      <div>
+                        <strong className="text-[#141413] dark:text-white">Contact :</strong>{' '}
+                        {job.contactEmail}
+                      </div>
+                      <div>
+                        <strong className="text-[#141413] dark:text-white">Date limite :</strong>{' '}
+                        {job.deadline}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="pt-4 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
@@ -224,7 +235,7 @@ export const HomeView: React.FC = () => {
                       onClick={() => setActiveTab('reseau')}
                       className="px-3.5 py-2 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold shrink-0 cursor-pointer transition-colors"
                     >
-                      Postuler
+                      Voir les modalités
                     </button>
                   </div>
                 </article>
@@ -242,8 +253,9 @@ export const HomeView: React.FC = () => {
                 </h3>
                 <p className="text-xs sm:text-sm text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
                   L’accès aux offres d’emploi publiées par nos alumni recruteurs, la consultation des
-                  fiches de poste et le dépôt de candidature sont exclusivement réservés aux membres
-                  ALGB connectés et à jour de leur cotisation annuelle.
+                  fiches de poste et les coordonnées complètes pour postuler directement auprès des
+                  employeurs sont exclusivement réservés aux membres ALGB connectés et à jour de
+                  leur cotisation annuelle.
                 </p>
                 {currentRole !== 'VISITEUR' && activeCredential && currentUser && currentMemberFinancialSummary && (
                   <div className="p-3.5 rounded-lg bg-[#FFF7ED] dark:bg-[#2b1b15] border border-[#C2410C]/20 text-xs space-y-1">

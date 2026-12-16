@@ -113,7 +113,7 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#F2B705] shrink-0" />
-                <span>+225 27 22 40 12 00</span>
+                <span>+225 27 00 00 00 00</span>
               </div>
             </div>
             <button
