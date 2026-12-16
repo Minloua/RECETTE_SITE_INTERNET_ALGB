@@ -205,6 +205,7 @@ interface AppContextType {
   setCurrentRole: (role: UserRole) => void;
   currentUser: AlumniMember | null;
   setCurrentUser: (user: AlumniMember | null) => void;
+  isBootstrapReady: boolean;
   members: AlumniMember[];
   promotions: Promotion[];
   projects: Project[];
@@ -587,6 +588,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const activeCredential = activeCredentialState && activeCredentialState.isActive ? activeCredentialState : null;
 
   const [currentRole, setCurrentRole] = useState<UserRole>('VISITEUR');
+  const [isBootstrapReady, setIsBootstrapReady] = useState(false);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authRedirectTab, setAuthRedirectTab] = useState<NavigationTab | null>(null);
@@ -999,6 +1001,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     } catch {
       // Offline mode: retained from localStorage
+    } finally {
+      setIsBootstrapReady(true);
     }
   };
 
@@ -3641,6 +3645,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCurrentRole,
         currentUser,
         setCurrentUser,
+        isBootstrapReady,
         members,
         promotions,
         projects,

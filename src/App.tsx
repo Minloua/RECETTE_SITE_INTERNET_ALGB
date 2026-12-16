@@ -21,6 +21,7 @@ import { QrPaymentSyncModal } from './components/QrPaymentSyncModal';
 import { AuthLoginModal } from './components/AuthLoginModal';
 import { FloatingAiAssistant } from './components/FloatingAiAssistant';
 import { ToastContainer } from './components/ToastContainer';
+import { AccessNoticePopup } from './components/AccessNoticePopup';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { Lock, KeyRound } from 'lucide-react';
 
@@ -139,6 +140,7 @@ export default function App() {
         <FloatingAiAssistant />
         <RoleSwitcherBar />
         <ToastContainer />
+        <AccessNoticePopup />
         <OfflineIndicator />
       </div>
     </AppProvider>
