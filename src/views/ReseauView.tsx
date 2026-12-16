@@ -27,6 +27,7 @@ type ContractFilter = 'ALL' | 'STAGE' | 'ALTERNANCE' | 'CDI' | 'EXECUTIVE';
 export const ReseauView: React.FC = () => {
   const {
     jobOffers,
+    protectedStats,
     postJobOffer,
     currentUser,
     currentRole,
@@ -268,16 +269,17 @@ export const ReseauView: React.FC = () => {
             <div className="space-y-3 max-w-2xl">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C2410C] dark:text-orange-400">
                 <Lock className="w-4 h-4" />
-                <span>Carrières au cœur du réseau · {jobOffers.length} opportunités actives</span>
+                <span>Carrières au cœur du réseau · {protectedStats.jobOffersCount} opportunités actives</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-heading font-bold text-[#141413] dark:text-white">
-                Accès exclusif aux membres à jour de cotisation
+                {currentRole === 'VISITEUR' || !activeCredential
+                  ? 'Compte Visiteur — Accès bloqué (cotisation à jour requise)'
+                  : 'Accès exclusif aux membres à jour de cotisation'}
               </h2>
               <p className="text-xs sm:text-sm text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
-                Conformément à la matrice des profils ALGB, la consultation des offres de stages,
-                d’alternance, de CDI et de postes exécutifs, l’accès aux modalités complètes de
-                candidature auprès des recruteurs, ainsi que la publication d’offres, sont réservés
-                aux membres connectés à jour de leur cotisation annuelle.
+                {currentRole === 'VISITEUR' || !activeCredential
+                  ? 'En tant que visiteur, vous n’avez pas accès aux données nécessitant une cotisation à jour. La consultation des offres de stages, d’alternance, de CDI et de postes exécutifs, les coordonnées des recruteurs ainsi que la publication d’offres sont strictement réservées aux membres connectés à jour de leur cotisation annuelle.'
+                  : 'Conformément à la matrice des profils ALGB, la consultation des offres de stages, d’alternance, de CDI et de postes exécutifs, l’accès aux modalités complètes de candidature auprès des recruteurs, ainsi que la publication d’offres, sont réservés aux membres connectés à jour de leur cotisation annuelle.'}
               </p>
 
               {currentRole !== 'VISITEUR' && activeCredential && currentUser && currentMemberFinancialSummary && (

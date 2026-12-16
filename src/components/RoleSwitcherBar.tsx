@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { PROFILE_ACCESS_MATRIX, UNRESTRICTED_ACCESS_OVERRIDE } from '../utils/accessMatrix';
+import {
+  isRoleExemptFromCotisationGate,
+  PROFILE_ACCESS_MATRIX,
+  UNRESTRICTED_ACCESS_OVERRIDE,
+} from '../utils/accessMatrix';
 import {
   Shield,
   User,
@@ -73,7 +77,9 @@ export const RoleSwitcherBar: React.FC = () => {
                   >
                     Mentorat, Parrains & Carrières :{' '}
                     {isCurrentMemberUpToDate
-                      ? 'Débloqués (cotisation à jour)'
+                      ? isRoleExemptFromCotisationGate(currentRole)
+                        ? 'Débloqués (profil dispensé de cotisation)'
+                        : 'Débloqués (cotisation à jour)'
                       : 'Verrouillés (cotisation requise)'}
                   </div>
                 </div>

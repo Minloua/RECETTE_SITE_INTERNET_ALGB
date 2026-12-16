@@ -370,12 +370,14 @@ export function sanitizeCredential(cred: ServerCredentialRecord): PublicCredenti
 export function sanitizeMemberForViewer(
   member: AlumniMember,
   viewerRole: ServerUserRole,
-  viewerMemberId?: string
+  viewerMemberId?: string,
+  canSeeProtectedMemberDetails = false
 ): AlumniMember {
   const isPrivileged =
     viewerRole === 'ADMIN' ||
     viewerRole === 'SUPER_ADMIN' ||
     viewerRole === 'RESPONSABLE_FINANCE' ||
+    viewerRole === 'RESPONSABLE_COMM' ||
     (viewerMemberId && viewerMemberId === member.id);
 
   if (isPrivileged) {
@@ -383,8 +385,36 @@ export function sanitizeMemberForViewer(
   }
 
   const isAuthenticated = viewerRole !== 'VISITEUR';
-  const showEmail = isAuthenticated && member.privacy?.showEmail;
-  const showPhone = isAuthenticated && member.privacy?.showPhone && member.shareContactsConsent !== false;
+  const canSeeFullDirectory = isAuthenticated && canSeeProtectedMemberDetails;
+
+  if (!canSeeFullDirectory) {
+    return {
+      ...member,
+      profession: '',
+      currentRole: '',
+      company: '',
+      sector: '',
+      situation: undefined,
+      mainFormation: undefined,
+      skills: [],
+      skillLevel: undefined,
+      experienceYears: undefined,
+      certifications: [],
+      services: undefined,
+      bio: '',
+      linkedin: undefined,
+      email: 'contact-protege@algb.ci',
+      phone: undefined,
+      whatsapp: undefined,
+      observations: undefined,
+      isMentor: false,
+      availabilities: [],
+      membershipStatus: 'EN_ATTENTE',
+    };
+  }
+
+  const showEmail = Boolean(member.privacy?.showEmail);
+  const showPhone = Boolean(member.privacy?.showPhone) && member.shareContactsConsent !== false;
 
   return {
     ...member,

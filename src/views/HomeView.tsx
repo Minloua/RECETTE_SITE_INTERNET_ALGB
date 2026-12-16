@@ -1,57 +1,52 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
+import { EXECUTIVE_BOARD, HISTORIC_TIMELINE } from '../data/mockData';
+import { getFeedCategoryLabel } from '../components/NewsFeed';
 import {
   ArrowRight,
-  Briefcase,
   MapPin,
   Users,
-  HeartHandshake,
   GraduationCap,
-  Award,
-  Sparkles,
-  Lock,
-  CreditCard,
-  KeyRound,
+  Shield,
+  CheckCircle2,
+  Calendar,
+  BookOpen,
+  Clock,
 } from 'lucide-react';
 
 export const HomeView: React.FC = () => {
   const {
     setActiveTab,
-    jobOffers,
-    members,
-    projects,
     events,
-    setContributionModalProject,
+    news,
+    registerForEvent,
     isCurrentMemberUpToDate,
-    currentMemberFinancialSummary,
-    currentRole,
-    activeCredential,
-    currentUser,
-    openAuthModal,
-    openPaymentModal,
   } = useApp();
 
-  const latestJobs = jobOffers.slice(0, 3);
-  const featuredMentors = members.filter((m) => m.isMentor && m.avatarUrl).slice(0, 4);
-
-  const totalGoal = projects.reduce((sum, p) => sum + p.budgetGoal, 0);
-  const totalRaised = projects.reduce((sum, p) => sum + p.budgetRaised, 0);
-  const globalPct = totalGoal > 0 ? Math.min(100, Math.round((totalRaised / totalGoal) * 100)) : 72;
-  const totalDonors = projects.reduce((sum, p) => sum + p.contributorsCount, 0);
   const nextEvent = events[0];
+  const upcomingEventsPreview = events.slice(0, 3);
+  const magazinePreview = news.slice(0, 2);
+  const boardPreview = EXECUTIVE_BOARD.slice(0, 6);
+  const timelinePreview = HISTORIC_TIMELINE;
 
-  const getContractBadge = (type: string) => {
-    switch (type) {
-      case 'EXECUTIVE':
-        return 'Executive';
-      case 'ALTERNANCE':
-        return 'Alternance';
-      case 'STAGE':
-        return 'Stage';
-      default:
-        return type;
-    }
-  };
+  const amicaleValues = [
+    {
+      title: 'Excellence & Mérite Académique',
+      detail: 'Promouvoir le travail acharné, la rigueur intellectuelle et récompenser les meilleurs talents.',
+    },
+    {
+      title: 'Fraternité & Solidarité Agissante',
+      detail: 'Ne laisser aucun ancien élève ni aucun jeune élève isolé dans l’adversité.',
+    },
+    {
+      title: 'Devoir de Mémoire & Préservation',
+      detail: 'Sauvegarder le patrimoine architectural, historique et archivistique du Lycée de Bingerville.',
+    },
+    {
+      title: 'Intégrité & Transparence',
+      detail: 'Gouvernance démocratique, traçabilité rigoureuse de chaque cotisation et don perçu.',
+    },
+  ];
 
   return (
     <div className="bg-[#F8F8F6] dark:bg-[#141413] text-[#141413] dark:text-[#F8F8F6] transition-colors">
@@ -90,7 +85,7 @@ export const HomeView: React.FC = () => {
                   onClick={() => setActiveTab('anciens')}
                   className="px-5 py-3.5 rounded-lg border border-white/50 text-white hover:bg-white hover:text-[#141413] font-medium text-sm transition-colors cursor-pointer"
                 >
-                  Explorer l’annuaire
+                  {isCurrentMemberUpToDate ? 'Explorer l’annuaire' : 'Promotions & Annuaire'}
                 </button>
               </div>
 
@@ -149,352 +144,333 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. APERÇU CARRIÈRES — Blanc Albâtre (#F8F8F6) & Badges Terracotta (#C2410C) */}
+      {/* 2. INSTITUTION → L'AMICALE — Missions, Valeurs & Bureau Exécutif */}
       <section className="bg-[#F8F8F6] dark:bg-[#191917] py-16 sm:py-20 border-b border-black/5 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
-              <span className="text-xs uppercase tracking-[0.16em] font-semibold text-[#C2410C] dark:text-orange-400 flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5" />
-                <span>Jeunes Diplômés & Opportunités</span>
+              <span className="text-xs uppercase tracking-[0.16em] font-semibold text-[#16324F] dark:text-[#F2B705] flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5" />
+                <span>Institution · L’Amicale (ALGB)</span>
               </span>
               <h2 className="text-2xl sm:text-4xl font-heading font-bold text-[#141413] dark:text-white">
-                Carrières au cœur du réseau
+                L’Amicale des Anciens Élèves (ALGB)
               </h2>
               <p className="text-sm text-[#4A4A48] dark:text-zinc-400 max-w-2xl">
-                Les dernières offres de stages, d’alternance, de CDI et de direction publiées directement par nos alumni recruteurs.
+                « Une histoire, des générations, un même engagement. » Gouvernance démocratique,
+                Bureau Exécutif national, statuts officiels (Loi n° 60-315) et transparence financière.
               </p>
             </div>
 
-            {isCurrentMemberUpToDate ? (
-              <button
-                type="button"
-                onClick={() => setActiveTab('reseau')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9a3412] text-white text-xs font-semibold transition-colors cursor-pointer self-start md:self-auto"
-              >
-                <span>Toutes les offres ({jobOffers.length})</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF7ED] dark:bg-[#2b1b15] border border-[#C2410C]/25 text-[#C2410C] dark:text-orange-300 text-xs font-semibold w-fit">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Réservé aux membres à jour de cotisation</span>
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={() => setActiveTab('amicale')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#16324F] hover:bg-[#1e4268] text-white text-xs font-semibold transition-colors cursor-pointer self-start md:self-auto"
+            >
+              <span>Découvrir L’Amicale & les statuts</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          {isCurrentMemberUpToDate ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {latestJobs.map((job) => (
-                <article
-                  key={job.id}
-                  className="bg-white dark:bg-[#20201e] rounded-xl p-6 shadow-editorial border border-black/5 dark:border-white/10 flex flex-col justify-between gap-5 hover:-translate-y-0.5 transition-transform"
-                >
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-1 rounded-md bg-[#C2410C] text-white text-[11px] font-semibold uppercase tracking-wide">
-                        {getContractBadge(job.type)}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-md bg-[#FEF8E6] text-[#141413] text-[11px] font-medium">
-                        Publié par un Alumni
-                      </span>
-                    </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Vocation & Valeurs Cardinales */}
+            <div className="lg:col-span-5 bg-white dark:bg-[#20201e] rounded-xl p-6 sm:p-7 shadow-editorial border border-black/5 dark:border-white/10 space-y-5">
+              <div className="space-y-2">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#16324F] dark:text-[#F2B705]">
+                  Vocation Fraternelle & Valeurs Cardinales
+                </span>
+                <h3 className="text-xl font-heading font-bold text-[#141413] dark:text-white">
+                  La Raison d’Être de notre Amicale
+                </h3>
+                <p className="text-xs text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
+                  Créée pour maintenir vivace la flamme de la fraternité et de la reconnaissance,
+                  l’ALGB fédère toutes les promotions du Lycée de Garçons de Bingerville autour de la
+                  transmission intergénérationnelle.
+                </p>
+              </div>
 
+              <div className="space-y-3 pt-2 border-t border-black/10 dark:border-white/10">
+                {amicaleValues.map((val, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5 text-xs">
+                    <CheckCircle2 className="w-4 h-4 text-[#16324F] dark:text-[#F2B705] shrink-0 mt-0.5" />
                     <div>
-                      <h3 className="text-lg font-heading font-bold text-[#141413] dark:text-white leading-snug">
-                        {job.title}
-                      </h3>
-                      <p className="text-xs font-semibold text-[#C2410C] dark:text-orange-400 mt-1">
-                        {job.company}
-                      </p>
-                    </div>
-
-                    <p className="text-xs text-[#4A4A48] dark:text-zinc-300 line-clamp-2 leading-relaxed">
-                      {job.description}
-                    </p>
-
-                    <div className="text-[11px] text-[#4A4A48] dark:text-zinc-400 bg-[#FFF7ED] dark:bg-[#261a14] border border-[#C2410C]/15 rounded-lg px-3 py-2 space-y-0.5">
-                      <div>
-                        <strong className="text-[#141413] dark:text-white">Contact :</strong>{' '}
-                        {job.contactEmail}
-                      </div>
-                      <div>
-                        <strong className="text-[#141413] dark:text-white">Date limite :</strong>{' '}
-                        {job.deadline}
-                      </div>
+                      <strong className="text-[#141413] dark:text-white block">{val.title}</strong>
+                      <span className="text-[#4A4A48] dark:text-zinc-400">{val.detail}</span>
                     </div>
                   </div>
+                ))}
+              </div>
+            </div>
 
-                  <div className="pt-4 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-[#4A4A48] dark:text-zinc-400 flex items-center gap-1 truncate">
-                      <MapPin className="w-3.5 h-3.5 text-[#C2410C] dark:text-orange-400 shrink-0" />
-                      <span className="truncate">{job.location}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('reseau')}
-                      className="px-3.5 py-2 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold shrink-0 cursor-pointer transition-colors"
-                    >
-                      Voir les modalités
-                    </button>
+            {/* Bureau Exécutif (Mandat 2024 – 2027) */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {boardPreview.map((officer, idx) => (
+                <article
+                  key={idx}
+                  onClick={() => setActiveTab('amicale')}
+                  className="bg-white dark:bg-[#20201e] rounded-xl p-5 shadow-editorial border border-black/5 dark:border-white/10 hover:border-[#16324F]/40 dark:hover:border-[#F2B705]/50 transition-all cursor-pointer flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] text-[#4A4A48] dark:text-zinc-400 mb-1.5">
+                      <span className="text-[#16324F] dark:text-[#F2B705] font-semibold font-mono">
+                        {officer.mandate}
+                      </span>
+                      <span className="font-medium">{officer.promotion}</span>
+                    </div>
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4A4A48] dark:text-zinc-400">
+                      {officer.role}
+                    </div>
+                    <h3 className="text-base font-heading font-bold text-[#141413] dark:text-white mt-0.5">
+                      {officer.name}
+                    </h3>
+                    <p className="text-xs text-[#4A4A48] dark:text-zinc-300 mt-1 line-clamp-2">
+                      {officer.profession}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-black/5 dark:border-white/10 text-[11px] text-[#16324F] dark:text-[#F2B705] font-semibold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{officer.status}</span>
                   </div>
                 </article>
               ))}
             </div>
-          ) : (
-            <div className="bg-white dark:bg-[#20201e] rounded-xl p-8 sm:p-10 shadow-editorial border border-[#C2410C]/20 dark:border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C2410C] dark:text-orange-400">
-                  <Lock className="w-4 h-4" />
-                  <span>{jobOffers.length} opportunités actives (Stage, Alternance, CDI, Executive)</span>
-                </div>
-                <h3 className="text-xl sm:text-2xl font-heading font-bold text-[#141413] dark:text-white">
-                  Débloquez l’encart « Carrières au cœur du réseau » avec une cotisation à jour
-                </h3>
-                <p className="text-xs sm:text-sm text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
-                  L’accès aux offres d’emploi publiées par nos alumni recruteurs, la consultation des
-                  fiches de poste et les coordonnées complètes pour postuler directement auprès des
-                  employeurs sont exclusivement réservés aux membres ALGB connectés et à jour de
-                  leur cotisation annuelle.
-                </p>
-                {currentRole !== 'VISITEUR' && activeCredential && currentUser && currentMemberFinancialSummary && (
-                  <div className="p-3.5 rounded-lg bg-[#FFF7ED] dark:bg-[#2b1b15] border border-[#C2410C]/20 text-xs space-y-1">
-                    <div className="font-semibold text-[#C2410C] dark:text-orange-300">
-                      Statut de votre dossier ({currentUser.firstName} {currentUser.lastName}) :
-                    </div>
-                    <div className="text-[#4A4A48] dark:text-zinc-300">
-                      {currentMemberFinancialSummary.paidMonths.length} / 12 mois acquittés
-                      {currentMemberFinancialSummary.overdueMonths.length > 0 &&
-                        ` · ${currentMemberFinancialSummary.overdueMonths.length} mois à régulariser`}
-                      {currentMemberFinancialSummary.pendingMonths.length > 0 &&
-                        ` · ${currentMemberFinancialSummary.pendingMonths.length} en attente de pointage`}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                {currentRole === 'VISITEUR' || !activeCredential ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => openAuthModal('reseau')}
-                      className="px-5 py-3 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
-                    >
-                      <KeyRound className="w-4 h-4 text-[#141413]" />
-                      <span>Me connecter avec mon credential</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('adhesion')}
-                      className="px-4 py-3 rounded-lg border border-black/15 dark:border-white/15 text-[#141413] dark:text-white text-xs font-medium cursor-pointer"
-                    >
-                      Adhérer à l’ALGB
-                    </button>
-                  </>
-                ) : currentUser ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openPaymentModal({
-                          type: 'COTISATION_MENSUELLE',
-                          selectedMonths: currentMemberFinancialSummary?.overdueMonths,
-                        })
-                      }
-                      className="px-5 py-3 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
-                    >
-                      <CreditCard className="w-4 h-4 text-[#141413]" />
-                      <span>Régulariser ma cotisation</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('espace-membre')}
-                      className="px-4 py-3 rounded-lg border border-black/15 dark:border-white/15 text-[#141413] dark:text-white text-xs font-medium cursor-pointer"
-                    >
-                      Mon Espace Cotisations
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('espace-membre')}
-                    className="px-5 py-3 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold cursor-pointer transition-colors"
-                  >
-                    Consulter mon profil membre
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
-      {/* 3. APERÇU MENTORAT & DIRIGEANTS — Bleu Outremer Profond (#16324F) */}
+      {/* 3. INSTITUTION → HISTOIRE & PATRIMOINE — Bleu Outremer Profond (#16324F) */}
       <section className="bg-[#16324F] text-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
               <span className="text-xs uppercase tracking-[0.16em] font-semibold text-[#F2B705] flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5" />
-                <span>Cadres Dirigeants & Transmission</span>
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Institution · Histoire & Patrimoine (1903 — Aujourd’hui)</span>
               </span>
               <h2 className="text-2xl sm:text-4xl font-heading font-bold text-white">
-                Mentorat & Collège des Dirigeants
+                Histoire du Lycée de Garçons de Bingerville
               </h2>
-              <p className="text-sm text-slate-200 max-w-2xl">
-                Des anciens élèves dirigeants, chercheurs et entrepreneurs accompagnent personnellement l’essor professionnel des plus jeunes promotions.
+              <p className="text-sm text-slate-200 max-w-2xl font-editorial italic">
+                « Plus d’un siècle au cœur de la formation républicaine, intellectuelle et civique de la nation ivoirienne. »
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setActiveTab('mentorat')}
-                className="px-4 py-2.5 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
-              >
-                <span>Découvrir le programme</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#141413]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('anciens')}
-                className="px-4 py-2.5 rounded-lg border border-white/40 text-white hover:bg-white hover:text-[#16324F] text-xs font-medium transition-colors cursor-pointer"
-              >
-                Annuaire complet
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('histoire')}
+              className="px-4 py-2.5 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 self-start md:self-auto"
+            >
+              <span>Explorer l’Histoire & les Archives</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#141413]" />
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredMentors.map((mentor) => (
-              <div
-                key={mentor.id}
-                onClick={() => setActiveTab('mentorat')}
-                className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-6 text-center space-y-4 transition-colors cursor-pointer"
-              >
-                <div className="w-24 h-24 mx-auto rounded-full overflow-hidden border-2 border-[#F2B705] p-0.5 bg-[#141413]">
-                  <img
-                    src={mentor.avatarUrl}
-                    alt={`${mentor.firstName} ${mentor.lastName}`}
-                    className="w-full h-full object-cover rounded-full"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F2B705]">
-                    Promotion {mentor.promotionYear}
-                  </span>
-                  <h3 className="text-lg font-heading font-bold text-white">
-                    {mentor.firstName} {mentor.lastName}
-                  </h3>
-                  <p className="text-xs font-medium text-slate-200">{mentor.currentRole}</p>
-                  <p className="text-[11px] text-slate-300 truncate">{mentor.company}</p>
-                </div>
-
-                <div className="pt-2 border-t border-white/15 text-[11px] text-[#FEF8E6] font-medium inline-flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#F2B705]" />
-                  <span>Disponible pour mentorat</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-5 relative rounded-xl overflow-hidden border border-white/15 bg-[#141413] flex flex-col justify-between">
+              <div className="relative h-56 sm:h-64">
+                <img
+                  src="/assets/images/bingerville_historic_heritage_1794382830908.jpg"
+                  alt="Allée historique des palmiers royaux du Lycée de Bingerville"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/85 via-transparent to-transparent" />
+              </div>
+              <div className="p-6 space-y-3">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#F2B705]">
+                  Origines & Contexte
+                </span>
+                <h3 className="text-xl font-heading font-bold text-white">
+                  Bingerville, Sanctuaire de l’Esprit et de la Rigueur
+                </h3>
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  Érigée sur les plateaux salubres dominant la lagune Ébrié après le transfert de la
+                  capitale coloniale en 1899, l’école primaire supérieure est devenue le creuset des
+                  séries scientifiques C et D et des amitiés indéfectibles forgées à l’internat.
+                </p>
+                <div className="p-3 rounded-lg bg-white/10 border border-white/15 text-[11px] italic font-editorial text-[#FEF8E6]">
+                  « Bien faire et se tenir droit, pour que brille le flambeau de Bingerville. »
                 </div>
               </div>
-            ))}
+            </div>
+
+            <div className="lg:col-span-7 space-y-3">
+              {timelinePreview.map((era, idx) => (
+                <article
+                  key={idx}
+                  onClick={() => setActiveTab('histoire')}
+                  className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer space-y-1.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#F2B705]">
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>{era.year}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+                      <MapPin className="w-3 h-3 text-[#F2B705]" />
+                      <span>{era.location}</span>
+                    </span>
+                  </div>
+                  <h3 className="text-base font-heading font-bold text-white">{era.title}</h3>
+                  <p className="text-xs text-slate-200 leading-relaxed">{era.description}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. APERÇU MÉCÉNAT — Vert Émeraude Sombre (#134E4A) */}
-      <section className="bg-[#134E4A] text-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold text-[#F2B705]">
-                <Award className="w-4 h-4" />
-                <span>Mécénat, Bourses & Solidarité</span>
+      {/* 4. VIE DU RÉSEAU → ÉVÉNEMENTS, GALAS & PORTRAITS — Terracotta & Albâtre */}
+      <section className="bg-[#FFF7ED] dark:bg-[#221712] text-[#141413] dark:text-white py-16 sm:py-20 border-t border-[#C2410C]/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold text-[#C2410C] dark:text-orange-400">
+                <Calendar className="w-4 h-4" />
+                <span>Vie du Réseau & Magazine Alumni</span>
               </div>
 
-              <h2 className="text-2xl sm:text-4xl font-heading font-bold text-white leading-tight">
-                Investir dans l’excellence des générations futures de Bingerville.
+              <h2 className="text-2xl sm:text-4xl font-heading font-bold text-[#141413] dark:text-white leading-tight">
+                Événements, Galas & Portraits
               </h2>
 
-              <p className="text-sm text-emerald-100 leading-relaxed">
-                Chaque don finance directement les bourses d’internat des élèves méritants, la
-                modernisation de la grande bibliothèque et l’équipement des laboratoires scientifiques du lycée.
+              <p className="text-sm text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
+                Retrouvez le calendrier des grands rendez-vous de l’ALGB, inscrivez-vous aux
+                conférences et explorez nos dossiers rédactionnels sur les parcours d’anciens.
               </p>
-
-              <div className="grid grid-cols-3 gap-5 pt-2">
-                <div>
-                  <div className="text-2xl sm:text-3xl font-heading font-bold text-[#F2B705] tabular-nums">
-                    {(totalRaised / 1000000).toFixed(1)} M
-                  </div>
-                  <div className="text-[11px] text-emerald-100 mt-0.5">FCFA déjà mobilisés</div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-heading font-bold text-white tabular-nums">
-                    25
-                  </div>
-                  <div className="text-[11px] text-emerald-100 mt-0.5">Bourses financées</div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-heading font-bold text-white tabular-nums">
-                    {totalDonors}
-                  </div>
-                  <div className="text-[11px] text-emerald-100 mt-0.5">Alumni contributeurs</div>
-                </div>
-              </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="bg-white/10 border border-white/15 rounded-xl p-6 sm:p-8 space-y-6">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <span className="text-xs uppercase tracking-wider font-semibold text-[#F2B705]">
-                      Campagne Annuelle 2026–2027
-                    </span>
-                    <h3 className="text-xl font-heading font-bold text-white mt-1">
-                      Fonds Prioritaires ALGB
-                    </h3>
-                  </div>
-                  <span className="text-2xl font-heading font-bold text-[#F2B705] tabular-nums">
-                    {globalPct}%
-                  </span>
-                </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('actualites')}
+              className="px-5 py-3 rounded-lg bg-[#C2410C] hover:bg-[#9a3412] text-white font-semibold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer transition-colors self-start md:self-auto"
+            >
+              <span>Voir tout l’agenda & le magazine</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
 
-                <div className="space-y-2">
-                  <div className="w-full h-3.5 bg-black/30 rounded-full overflow-hidden border border-white/15">
-                    <div
-                      className="h-full bg-[#F2B705] rounded-full transition-all duration-700"
-                      style={{ width: `${globalPct}%` }}
+          {/* Prochains rendez-vous de l'agenda ALGB */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {upcomingEventsPreview.map((ev) => (
+              <article
+                key={ev.id}
+                className="bg-white dark:bg-[#1e1e1c] rounded-xl overflow-hidden shadow-editorial border border-black/5 dark:border-white/10 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="relative h-48 overflow-hidden">
+                    <img
+                      src={ev.imageUrl}
+                      alt={ev.title}
+                      className="w-full h-full object-cover"
                     />
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#C2410C] text-white text-[10px] font-semibold">
+                      {ev.date}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-emerald-100 tabular-nums">
-                    <span>{totalRaised.toLocaleString('fr-FR')} FCFA collectés</span>
-                    <span>Objectif : {totalGoal.toLocaleString('fr-FR')} FCFA</span>
+
+                  <div className="p-6 space-y-3">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C2410C] dark:text-orange-400">
+                      {ev.type.replace('_', ' ')}
+                    </div>
+                    <h3 className="text-lg font-heading font-bold text-[#141413] dark:text-white leading-snug">
+                      {ev.title}
+                    </h3>
+                    <p className="text-xs text-[#4A4A48] dark:text-zinc-300 leading-relaxed line-clamp-3">
+                      {ev.summary}
+                    </p>
+                    <div className="text-[11px] text-[#4A4A48] dark:text-zinc-400 space-y-1 pt-1">
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#C2410C] dark:text-orange-400 shrink-0" />
+                        <span>{ev.time}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#C2410C] dark:text-orange-400 shrink-0" />
+                        <span className="truncate">
+                          {ev.location} · {ev.city}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="px-6 py-4 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[#4A4A48] dark:text-zinc-400 inline-flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-[#C2410C] dark:text-orange-400" />
+                    <span>{ev.attendeesCount} participants</span>
+                  </span>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('projets')}
-                    className="px-6 py-3 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] font-semibold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer transition-colors"
+                    onClick={() => registerForEvent(ev.id)}
+                    className="px-4 py-2 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold cursor-pointer transition-colors"
                   >
-                    <HeartHandshake className="w-4 h-4 text-[#141413]" />
-                    <span>Soutenir un projet</span>
+                    S’inscrire
                   </button>
-
-                  {projects[0] && (
-                    <button
-                      type="button"
-                      onClick={() => setContributionModalProject(projects[0])}
-                      className="px-5 py-3 rounded-lg border border-white/40 text-white hover:bg-white hover:text-[#134E4A] text-xs font-semibold cursor-pointer transition-colors"
-                    >
-                      Contribuer directement
-                    </button>
-                  )}
                 </div>
+              </article>
+            ))}
+          </div>
+
+          {/* À la Une du Magazine ALGB */}
+          {magazinePreview.length > 0 && (
+            <div className="pt-4 border-t border-[#C2410C]/15 space-y-5">
+              <div className="flex items-center justify-between gap-4">
+                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-[#C2410C] dark:text-orange-400">
+                  <BookOpen className="w-4 h-4" />
+                  <span>Le Magazine ALGB · Articles & Portraits récents</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('actualites')}
+                  className="text-xs font-semibold text-[#141413] dark:text-[#F2B705] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Tous les dossiers</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {magazinePreview.map((item) => (
+                  <article
+                    key={item.id}
+                    onClick={() => setActiveTab('actualites')}
+                    className="bg-white dark:bg-[#1e1e1c] rounded-xl overflow-hidden shadow-editorial border border-black/5 dark:border-white/10 grid grid-cols-1 sm:grid-cols-12 cursor-pointer group"
+                  >
+                    <div className="sm:col-span-5 relative h-44 sm:h-auto overflow-hidden">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-7 p-5 flex flex-col justify-between gap-3">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold uppercase tracking-wider text-[#C2410C] dark:text-orange-400">
+                            {getFeedCategoryLabel(item.category)}
+                          </span>
+                          <span className="text-[#4A4A48] dark:text-zinc-400">{item.date}</span>
+                        </div>
+                        <h3 className="text-base font-heading font-bold text-[#141413] dark:text-white group-hover:text-[#C2410C] dark:group-hover:text-[#F2B705] transition-colors leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs text-[#4A4A48] dark:text-zinc-300 leading-relaxed line-clamp-2 font-editorial">
+                          {item.summary}
+                        </p>
+                      </div>
+                      <div className="pt-2 border-t border-black/10 dark:border-white/10 flex items-center justify-between text-[11px]">
+                        <span className="text-[#4A4A48] dark:text-zinc-400 truncate pr-2">
+                          {item.author}
+                        </span>
+                        <span className="font-semibold text-[#141413] dark:text-[#F2B705] shrink-0">
+                          Lire le dossier →
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </div>

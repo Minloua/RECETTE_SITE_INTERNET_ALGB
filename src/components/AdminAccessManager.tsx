@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp, NavigationTab, UserRole } from '../context/AppContext';
 import {
   AccessCredential,
+  isRoleExemptFromCotisationGate,
   MENU_DEFINITIONS,
   PROFILE_ACCESS_MATRIX,
   UNRESTRICTED_ACCESS_OVERRIDE,
@@ -874,7 +875,17 @@ export const AdminAccessManager: React.FC = () => {
 
                       {/* Statut Cotisation & Éligibilité Mentorat / Collège des Parrains / Carrières */}
                       <div className="flex flex-wrap items-center gap-2">
-                        {linkedMember ? (
+                        {isRoleExemptFromCotisationGate(cred.role) ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0FDF9] dark:bg-[#0f2422] border border-[#134E4A]/30 dark:border-emerald-800 text-[#134E4A] dark:text-emerald-400 text-[10px] font-semibold">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>
+                              Accès profil complet sans exigence de cotisation
+                              {linkedMember
+                                ? ` · Cotisation fiche : ${linkedSummary?.paidMonths.length ?? 0}/12`
+                                : ''}
+                            </span>
+                          </span>
+                        ) : linkedMember ? (
                           linkedUpToDate ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0FDF9] dark:bg-[#0f2422] border border-[#134E4A]/30 dark:border-emerald-800 text-[#134E4A] dark:text-emerald-400 text-[10px] font-semibold">
                               <CheckCircle2 className="w-3 h-3" />

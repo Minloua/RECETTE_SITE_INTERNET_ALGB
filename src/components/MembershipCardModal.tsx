@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { canActiveSessionAccessMemberQr } from '../utils/accessMatrix';
 import { fetchSignedQrMetadata, generateMemberQrDataUrl } from '../utils/qrPayload';
 import {
   Briefcase,
   Calendar,
   Download,
   GraduationCap,
+  KeyRound,
+  Lock,
   MapPin,
   Printer,
   QrCode,
@@ -21,16 +24,26 @@ export const MembershipCardModal: React.FC = () => {
     settings,
     getMemberFinancialSummary,
     openQrSyncModal,
+    currentRole,
+    currentUser,
+    activeCredential,
+    openAuthModal,
   } = useApp();
 
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [qrSigned, setQrSigned] = useState<boolean>(false);
   const [avatarError, setAvatarError] = useState<boolean>(false);
 
+  const canViewFinancialCardDetails =
+    Boolean(viewingCardMember) &&
+    currentRole !== 'VISITEUR' &&
+    Boolean(activeCredential) &&
+    canActiveSessionAccessMemberQr(currentRole, currentUser, viewingCardMember);
+
   useEffect(() => {
     setAvatarError(false);
     setQrSigned(false);
-    if (!viewingCardMember) {
+    if (!viewingCardMember || !canViewFinancialCardDetails) {
       setQrDataUrl('');
       return;
     }
@@ -55,13 +68,18 @@ export const MembershipCardModal: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [viewingCardMember?.id, viewingCardMember?.membershipCardId]);
+  }, [viewingCardMember?.id, viewingCardMember?.membershipCardId, canViewFinancialCardDetails]);
 
   if (!viewingCardMember) return null;
 
-  const financialSummary = getMemberFinancialSummary(viewingCardMember.id);
+  const financialSummary = canViewFinancialCardDetails
+    ? getMemberFinancialSummary(viewingCardMember.id)
+    : null;
 
   const statusLabel = (() => {
+    if (!canViewFinancialCardDetails || !financialSummary) {
+      return 'Membre inscrit ALGB';
+    }
     if (viewingCardMember.membershipStatus === 'A_JOUR' && financialSummary.statusFinancial === 'A_JOUR') {
       return 'Membre Actif · À jour';
     }
@@ -110,16 +128,18 @@ export const MembershipCardModal: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleFlashQr}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141413] text-[#F2B705] border border-[#F2B705]/40 rounded-lg text-xs font-bold hover:bg-black transition-all cursor-pointer shadow-xs"
-            >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>Flasher QR (Paiement)</span>
-            </button>
+            {canViewFinancialCardDetails && (
+              <button
+                type="button"
+                onClick={handleFlashQr}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141413] text-[#F2B705] border border-[#F2B705]/40 rounded-lg text-xs font-bold hover:bg-black transition-all cursor-pointer shadow-xs"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                <span>Flasher QR (Paiement)</span>
+              </button>
+            )}
 
-            {qrDataUrl && (
+            {canViewFinancialCardDetails && qrDataUrl && (
               <button
                 type="button"
                 onClick={handleDownloadQr}
@@ -269,13 +289,15 @@ export const MembershipCardModal: React.FC = () => {
                         {viewingCardMember.studyLevel ? ` · ${viewingCardMember.studyLevel}` : ''}
                       </span>
                     </li>
-                    <li className="flex items-center gap-2.5">
-                      <Briefcase className="w-3.5 h-3.5 text-[#141413] shrink-0" />
-                      <span className="truncate">
-                        Profession : {viewingCardMember.currentRole}
-                        {viewingCardMember.company ? ` — ${viewingCardMember.company}` : ''}
-                      </span>
-                    </li>
+                    {viewingCardMember.currentRole && (
+                      <li className="flex items-center gap-2.5">
+                        <Briefcase className="w-3.5 h-3.5 text-[#141413] shrink-0" />
+                        <span className="truncate">
+                          Profession : {viewingCardMember.currentRole}
+                          {viewingCardMember.company ? ` — ${viewingCardMember.company}` : ''}
+                        </span>
+                      </li>
+                    )}
                     <li className="flex items-center gap-2.5">
                       <MapPin className="w-3.5 h-3.5 text-[#141413] shrink-0" />
                       <span className="truncate">
@@ -304,31 +326,47 @@ export const MembershipCardModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Right Column: Scannable QR Code */}
+              {/* Right Column: Scannable QR Code (authentifié & habilité uniquement) */}
               <div className="shrink-0 flex flex-col items-center justify-end">
-                <button
-                  type="button"
-                  onClick={handleFlashQr}
-                  title="Cliquer ou flasher pour mettre à jour l'espace de paiement"
-                  className="w-24 h-24 sm:w-[106px] sm:h-[106px] p-1.5 bg-white rounded-lg border-2 border-[#141413] hover:border-[#F2B705] shadow-sm transition-all cursor-pointer flex items-center justify-center group"
-                >
-                  {qrDataUrl ? (
-                    <img
-                      src={qrDataUrl}
-                      alt={`QR Code paiement ${viewingCardMember.membershipCardId}`}
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <QrCode className="w-10 h-10 text-[#141413] animate-pulse" />
-                  )}
-                </button>
-                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[#4A4A48] mt-1">
-                  Scan Paiement
-                </span>
-                {qrSigned && (
-                  <span className="text-[8px] font-mono font-semibold text-[#134E4A] tracking-tight">
-                    Certifié HMAC-SHA256
-                  </span>
+                {canViewFinancialCardDetails ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleFlashQr}
+                      title="Cliquer ou flasher pour mettre à jour l'espace de paiement"
+                      className="w-24 h-24 sm:w-[106px] sm:h-[106px] p-1.5 bg-white rounded-lg border-2 border-[#141413] hover:border-[#F2B705] shadow-sm transition-all cursor-pointer flex items-center justify-center group"
+                    >
+                      {qrDataUrl ? (
+                        <img
+                          src={qrDataUrl}
+                          alt={`QR Code paiement ${viewingCardMember.membershipCardId}`}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <QrCode className="w-10 h-10 text-[#141413] animate-pulse" />
+                      )}
+                    </button>
+                    <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[#4A4A48] mt-1">
+                      Scan Paiement
+                    </span>
+                    {qrSigned && (
+                      <span className="text-[8px] font-mono font-semibold text-[#134E4A] tracking-tight">
+                        Certifié HMAC-SHA256
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="w-24 h-24 sm:w-[106px] sm:h-[106px] p-2 bg-[#F8F8F6] rounded-lg border-2 border-dashed border-[#141413]/30 flex flex-col items-center justify-center text-center gap-1">
+                      <Lock className="w-5 h-5 text-[#16324F]" />
+                      <span className="text-[9px] font-bold uppercase text-[#141413] leading-tight">
+                        QR Protégé
+                      </span>
+                    </div>
+                    <span className="text-[9px] font-mono font-semibold text-[#4A4A48] mt-1">
+                      Accès Membre requis
+                    </span>
+                  </>
                 )}
               </div>
             </div>
@@ -369,32 +407,64 @@ export const MembershipCardModal: React.FC = () => {
           </div>
 
           {/* Non-Printable Interactive Financial & QR Sync Strip */}
-          <div className="no-print mt-5 w-full max-w-[660px] bg-white dark:bg-[#1e1e1c] border border-[#141413]/10 dark:border-white/10 rounded-xl shadow-editorial p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="space-y-0.5">
-              <div className="font-bold text-[#141413] dark:text-white">
-                QR Code connecté à l’Espace Paiement & à la Trésorerie
+          {canViewFinancialCardDetails && financialSummary ? (
+            <div className="no-print mt-5 w-full max-w-[660px] bg-white dark:bg-[#1e1e1c] border border-[#141413]/10 dark:border-white/10 rounded-xl shadow-editorial p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <div className="font-bold text-[#141413] dark:text-white">
+                  QR Code connecté à l’Espace Paiement & à la Trésorerie
+                </div>
+                <p className="text-[11px] text-[#4A4A48] dark:text-zinc-400">
+                  Situation actuelle :{' '}
+                  <strong className="font-mono text-[#141413] dark:text-white">
+                    {financialSummary.paidMonths.length}/12 mois acquittés
+                  </strong>{' '}
+                  · Total encaissé :{' '}
+                  <strong className="font-mono text-[#16324F] dark:text-[#F2B705]">
+                    {financialSummary.totalPaid.toLocaleString('fr-FR')} {settings.currency}
+                  </strong>
+                  . Flashez ce QR code pour mettre à jour les cotisations et toutes les tables du site.
+                </p>
               </div>
-              <p className="text-[11px] text-[#4A4A48] dark:text-zinc-400">
-                Situation actuelle :{' '}
-                <strong className="font-mono text-[#141413] dark:text-white">
-                  {financialSummary.paidMonths.length}/12 mois acquittés
-                </strong>{' '}
-                · Total encaissé :{' '}
-                <strong className="font-mono text-[#16324F] dark:text-[#F2B705]">
-                  {financialSummary.totalPaid.toLocaleString('fr-FR')} {settings.currency}
-                </strong>
-                . Flashez ce QR code pour mettre à jour les cotisations et toutes les tables du site.
-              </p>
+              <button
+                type="button"
+                onClick={handleFlashQr}
+                className="px-4 py-2 bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs transition-colors"
+              >
+                <QrCode className="w-4 h-4" />
+                <span>Simuler le flash QR</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleFlashQr}
-              className="px-4 py-2 bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs transition-colors"
-            >
-              <QrCode className="w-4 h-4" />
-              <span>Simuler le flash QR</span>
-            </button>
-          </div>
+          ) : (
+            <div className="no-print mt-5 w-full max-w-[660px] bg-[#FEF8E6] dark:bg-[#2a2515] border border-[#F2B705] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex items-start gap-2.5">
+                <Lock className="w-4 h-4 text-[#141413] dark:text-[#F2B705] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-bold text-[#141413] dark:text-white">
+                    {currentRole === 'VISITEUR' || !activeCredential
+                      ? 'Compte Visiteur — Données de cotisation et QR Code masqués'
+                      : 'Accès financier limité par la matrice des profils'}
+                  </div>
+                  <p className="text-[11px] text-[#4A4A48] dark:text-zinc-300">
+                    La situation des cotisations, les montants encaissés en FCFA et le QR Code de
+                    paiement ne sont pas accessibles en mode Visiteur ou hors périmètre autorisé.
+                  </p>
+                </div>
+              </div>
+              {(currentRole === 'VISITEUR' || !activeCredential) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewingCardMember(null);
+                    openAuthModal();
+                  }}
+                  className="px-4 py-2 bg-[#141413] hover:bg-black text-[#F2B705] font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                >
+                  <KeyRound className="w-3.5 h-3.5" />
+                  <span>Se connecter</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

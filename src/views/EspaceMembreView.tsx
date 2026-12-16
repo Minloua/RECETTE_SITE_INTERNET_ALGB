@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { MONTHS_2026 } from '../data/mockData';
 import { CotisationsChartDashboard } from '../components/CotisationsChartDashboard';
-import { UNRESTRICTED_ACCESS_OVERRIDE } from '../utils/accessMatrix';
+import { isRoleExemptFromCotisationGate, UNRESTRICTED_ACCESS_OVERRIDE } from '../utils/accessMatrix';
 import {
   User,
   CreditCard,
@@ -195,8 +195,11 @@ export const EspaceMembreView: React.FC = () => {
             Compte fonctionnel : {activeCredential?.displayName || 'Profil ALGB'}
           </h2>
           <p className="text-xs sm:text-sm text-[#4A4A48] dark:text-zinc-300">
-            Ce credential ({activeCredential?.identifier || 'Accès libre'}) est dédié à la gestion institutionnelle.
-            Les encarts « Trouver un Mentor », « Collège des Parrains » et « Carrières au cœur du réseau » nécessitent une fiche membre rattachée à jour de sa cotisation.
+            Ce credential ({activeCredential?.identifier || 'Accès libre'}) est dédié à la gestion
+            institutionnelle.
+            {isRoleExemptFromCotisationGate(currentRole)
+              ? ' Votre profil accède à ses données et aux espaces dédiés sans exigence de cotisation à jour.'
+              : ' Les encarts « Mentorat & Collège des Dirigeants » et « Carrières au cœur du réseau » nécessitent une fiche membre rattachée à jour de sa cotisation.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             {canAccessTab('admin') && (
@@ -409,14 +412,17 @@ export const EspaceMembreView: React.FC = () => {
                           <>
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#134E4A] dark:text-emerald-400" />
                             <span className="text-[#134E4A] dark:text-emerald-400">
-                              Trouver un Mentor, Collège des Parrains & Carrières au cœur du réseau : Débloqués
+                              {isRoleExemptFromCotisationGate(currentRole) &&
+                              financialSummary.statusFinancial !== 'A_JOUR'
+                                ? 'Accès profil actif (exempté de cotisation à jour) : Mentorat, Dirigeants & Carrières débloqués'
+                                : 'Mentorat & Collège des Dirigeants, Carrières : Débloqués'}
                             </span>
                           </>
                         ) : (
                           <>
                             <Lock className="w-3.5 h-3.5 text-[#C2410C] dark:text-amber-400" />
                             <span className="text-[#C2410C] dark:text-amber-300">
-                              Mentorat, Parrains & Carrières au cœur du réseau : Verrouillés (cotisation à jour requise)
+                              Mentorat & Collège des Dirigeants, Carrières : Verrouillés (cotisation à jour requise)
                             </span>
                           </>
                         )}
@@ -424,7 +430,7 @@ export const EspaceMembreView: React.FC = () => {
                     </div>
                   </div>
 
-                  {financialSummary.statusFinancial === 'A_JOUR' ? (
+                  {isCurrentMemberUpToDate ? (
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
@@ -440,14 +446,29 @@ export const EspaceMembreView: React.FC = () => {
                       >
                         Carrières
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setViewingQuitusMember(activeMember)}
-                        className="px-4 py-2.5 rounded-lg bg-[#134E4A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Award className="w-4 h-4" />
-                        <span>Quitus officiel</span>
-                      </button>
+                      {financialSummary.statusFinancial === 'A_JOUR' ? (
+                        <button
+                          type="button"
+                          onClick={() => setViewingQuitusMember(activeMember)}
+                          className="px-4 py-2.5 rounded-lg bg-[#134E4A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Award className="w-4 h-4" />
+                          <span>Quitus officiel</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openPaymentModal({
+                              type: 'COTISATION_MENSUELLE',
+                              selectedMonths: financialSummary.overdueMonths,
+                            })
+                          }
+                          className="px-4 py-2.5 rounded-lg bg-[#F2B705] text-[#141413] text-xs font-semibold cursor-pointer shrink-0"
+                        >
+                          Régulariser ma cotisation
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <button

@@ -19,6 +19,7 @@ import {
 export const MentoratView: React.FC = () => {
   const {
     members,
+    protectedStats,
     currentUser,
     currentRole,
     activeCredential,
@@ -95,7 +96,7 @@ export const MentoratView: React.FC = () => {
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold text-[#F2B705]">
                 <Compass className="w-4 h-4" />
-                <span>Parrainage Intergénérationnel ALGB</span>
+                <span>Mentorat & Collège des Dirigeants</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-heading font-bold text-white leading-[1.12]">
@@ -129,7 +130,7 @@ export const MentoratView: React.FC = () => {
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
               <div className="bg-white/10 border border-white/15 rounded-xl p-5 space-y-1">
                 <div className="text-3xl font-heading font-bold text-[#F2B705] tabular-nums">
-                  {members.filter((m) => m.isMentor).length}
+                  {isCurrentMemberUpToDate ? mentors.length : protectedStats.mentorsCount}
                 </div>
                 <div className="text-xs text-slate-200">Mentors actifs certifiés</div>
               </div>
@@ -152,6 +153,46 @@ export const MentoratView: React.FC = () => {
 
       {/* Double parcours interactif : Devenir Mentor & Trouver un Mentor */}
       <section id="parcours-mentorat" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-14">
+        {(currentRole === 'VISITEUR' || !activeCredential) && (
+          <div
+            role="alert"
+            className="bg-[#FEF8E6] dark:bg-[#2a2515] border-2 border-[#F2B705] rounded-xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-editorial"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-[#141413] text-[#F2B705] flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-sm sm:text-base font-heading font-bold text-[#141413] dark:text-white">
+                  Compte Visiteur — Accès bloqué aux données à cotisation à jour
+                </h2>
+                <p className="text-xs text-[#4A4A48] dark:text-zinc-300 leading-relaxed max-w-3xl">
+                  En tant que visiteur, vous ne pouvez pas accéder aux données réservées aux membres à
+                  jour de cotisation : liste des mentors du Collège des Dirigeants, filtres par pôle
+                  d’expertise, activation du profil mentor et envoi de demandes de parrainage.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => openAuthModal('mentorat')}
+                className="px-4 py-2.5 rounded-lg bg-[#141413] hover:bg-black text-[#F2B705] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>Se connecter</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('adhesion')}
+                className="px-4 py-2.5 rounded-lg border border-[#141413]/25 dark:border-white/25 text-[#141413] dark:text-white text-xs font-semibold cursor-pointer"
+              >
+                Adhérer à l’ALGB
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Bloc Devenir Mentor */}
           <div className="bg-white dark:bg-[#1e1e1c] rounded-xl p-8 shadow-editorial border border-black/5 dark:border-white/10 flex flex-col justify-between gap-6">
@@ -187,7 +228,7 @@ export const MentoratView: React.FC = () => {
             </div>
 
             <div className="pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center gap-3">
-              {currentUser || UNRESTRICTED_ACCESS_OVERRIDE ? (
+              {isCurrentMemberUpToDate ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -203,13 +244,28 @@ export const MentoratView: React.FC = () => {
                 >
                   {currentUser?.isMentor ? 'Mettre à jour mon profil Mentor' : 'Activer mon profil Mentor'}
                 </button>
+              ) : currentRole !== 'VISITEUR' && activeCredential && currentUser ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openPaymentModal({
+                      type: 'COTISATION_MENSUELLE',
+                      selectedMonths: currentMemberFinancialSummary?.overdueMonths,
+                    })
+                  }
+                  className="px-5 py-3 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                >
+                  <CreditCard className="w-4 h-4 text-[#141413]" />
+                  <span>Régulariser ma cotisation pour devenir Mentor</span>
+                </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => openAuthModal('mentorat')}
-                  className="px-5 py-3 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold cursor-pointer transition-colors"
+                  className="px-5 py-3 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
                 >
-                  Me connecter pour devenir Mentor
+                  <Lock className="w-4 h-4 text-[#141413]" />
+                  <span>Me connecter (cotisation à jour) pour devenir Mentor</span>
                 </button>
               )}
             </div>
@@ -293,8 +349,9 @@ export const MentoratView: React.FC = () => {
                     Trouver un Mentor
                   </h2>
                   <p className="text-sm text-slate-200 leading-relaxed">
-                    L’accès à la recherche filtrée de mentors et à la mise en relation directe est
-                    exclusivement réservé aux membres ALGB à jour de leur cotisation annuelle.
+                    Débloquez l’encart « Mentorat & Collège des Dirigeants » avec une cotisation à
+                    jour pour accéder à la recherche filtrée de mentors et à la mise en relation
+                    directe.
                   </p>
 
                   {currentRole !== 'VISITEUR' && activeCredential && currentUser && currentMemberFinancialSummary && (
@@ -375,12 +432,12 @@ export const MentoratView: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <span className="text-xs uppercase tracking-[0.16em] font-semibold text-[#16324F] dark:text-[#F2B705]">
-                Collège des Parrains
+                Mentorat & Collège des Dirigeants
               </span>
               <h2 className="text-2xl sm:text-3xl font-heading font-bold text-[#141413] dark:text-white mt-1">
                 {isCurrentMemberUpToDate
-                  ? `Mentors disponibles (${mentors.length})`
-                  : 'Collège des Parrains — Accès Réservé'}
+                  ? `Collège des Parrains — Mentors disponibles (${mentors.length})`
+                  : 'Mentorat & Collège des Dirigeants — Accès Réservé'}
               </h2>
             </div>
             {!isCurrentMemberUpToDate && (
@@ -459,15 +516,15 @@ export const MentoratView: React.FC = () => {
               <div className="space-y-3 max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#16324F] dark:text-[#F2B705]">
                   <Lock className="w-4 h-4" />
-                  <span>{members.filter((m) => m.isMentor).length} mentors dirigeants actifs dans le Collège</span>
+                  <span>{protectedStats.mentorsCount} mentors dirigeants actifs dans le Collège</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-heading font-bold text-[#141413] dark:text-white">
-                  Débloquez le Collège des Parrains avec un statut de cotisation à jour
+                  Débloquez l’encart « Mentorat & Collège des Dirigeants » avec une cotisation à jour
                 </h3>
                 <p className="text-xs sm:text-sm text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
-                  Conformément à la matrice des profils ALGB, la consultation détaillée des parrains
-                  et l’envoi de sollicitations de mentorat sont exclusivement ouverts aux membres
-                  connectés dont la cotisation annuelle est à jour.
+                  Conformément à la matrice des profils ALGB, l’accès à l’encart « Mentorat &
+                  Collège des Dirigeants » (consultation détaillée des parrains et envoi de
+                  sollicitations de mentorat) requiert une cotisation annuelle à jour.
                 </p>
               </div>
 

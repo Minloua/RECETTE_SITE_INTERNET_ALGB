@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { AlumniMember } from '../data/mockData';
 import { AlumniWorldMap } from '../components/AlumniWorldMap';
@@ -14,6 +14,9 @@ import {
   SlidersHorizontal,
   Sparkles,
   Calendar,
+  Lock,
+  KeyRound,
+  CreditCard,
 } from 'lucide-react';
 
 export const PromotionsView: React.FC = () => {
@@ -24,12 +27,21 @@ export const PromotionsView: React.FC = () => {
     setSelectedPromotionYear,
     setViewingCardMember,
     currentRole,
+    currentUser,
+    activeCredential,
+    isCurrentMemberUpToDate,
+    currentMemberFinancialSummary,
+    openAuthModal,
+    openPaymentModal,
+    setActiveTab,
     addToast,
     setEnrollmentModalOpen,
     submitMentorshipRequest,
   } = useApp();
 
-  const [viewMode, setViewMode] = useState<'ANNUAIRE' | 'PROMOTIONS' | 'CARTE'>('ANNUAIRE');
+  const [viewMode, setViewMode] = useState<'ANNUAIRE' | 'PROMOTIONS' | 'CARTE'>(() =>
+    isCurrentMemberUpToDate ? 'ANNUAIRE' : 'PROMOTIONS'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [promoFilter, setPromoFilter] = useState<string>(
     selectedPromotionYear ? String(selectedPromotionYear) : 'ALL'
@@ -41,6 +53,13 @@ export const PromotionsView: React.FC = () => {
   // Contact / Mentorship quick drawer modal
   const [contactTarget, setContactTarget] = useState<AlumniMember | null>(null);
   const [contactMessage, setContactMessage] = useState('');
+
+  useEffect(() => {
+    setViewMode(isCurrentMemberUpToDate ? 'ANNUAIRE' : 'PROMOTIONS');
+    if (!isCurrentMemberUpToDate) {
+      setContactTarget(null);
+    }
+  }, [isCurrentMemberUpToDate]);
 
   const availablePromos = useMemo(
     () =>
@@ -89,6 +108,14 @@ export const PromotionsView: React.FC = () => {
     promotions[0];
 
   const handleOpenContact = (member: AlumniMember) => {
+    if (!isCurrentMemberUpToDate) {
+      addToast(
+        'error',
+        'Accès réservé aux membres à jour',
+        'Les contacts et professions des membres ne sont visibles que pour les comptes à jour de cotisation.'
+      );
+      return;
+    }
     setContactTarget(member);
     setContactMessage('');
   };
@@ -143,11 +170,14 @@ export const PromotionsView: React.FC = () => {
                 <span>Annuaire Officiel & Cadres Dirigeants</span>
               </span>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-white">
-                Annuaire des Anciens Élèves
+                {isCurrentMemberUpToDate
+                  ? 'Annuaire des Anciens Élèves'
+                  : 'Promotions & Annuaire des Anciens'}
               </h1>
               <p className="text-sm text-slate-200 leading-relaxed">
-                Explorez les profils de nos membres en Côte d’Ivoire et dans la diaspora, identifiez les
-                mentors disponibles et connectez-vous entre promotions.
+                {isCurrentMemberUpToDate
+                  ? 'Explorez les profils de nos membres en Côte d’Ivoire et dans la diaspora, identifiez les mentors disponibles et connectez-vous entre promotions.'
+                  : 'Consultez librement les promotions et la liste de leurs membres. L’Annuaire des anciens élèves (fiches détaillées, professions, contacts et carte mondiale) est accessible uniquement aux membres à jour de cotisation.'}
               </p>
             </div>
 
@@ -163,96 +193,85 @@ export const PromotionsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Barre de recherche multicritères (Nom, Promotion, Secteur, Pays/Ville) */}
-          <div className="bg-white rounded-xl p-4 sm:p-5 shadow-editorial text-[#141413]">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-              <div className="lg:col-span-4">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
-                  Nom, poste ou pseudo
-                </label>
-                <div className="relative">
-                  <Search className="w-4 h-4 text-[#4A4A48] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Ex : Touré, CTO, Paris, Cloud..."
-                    className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg pl-9 pr-3 py-2 text-xs text-[#141413] placeholder-[#4A4A48]/70 focus:outline-none"
-                  />
+          {/* Barre de recherche multicritères — réservée aux membres à jour de cotisation */}
+          {isCurrentMemberUpToDate && (
+            <div className="bg-white rounded-xl p-4 sm:p-5 shadow-editorial text-[#141413]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div className="lg:col-span-4">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
+                    Nom, poste ou pseudo
+                  </label>
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-[#4A4A48] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Ex : Touré, CTO, Paris, Cloud..."
+                      className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg pl-9 pr-3 py-2 text-xs text-[#141413] placeholder-[#4A4A48]/70 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="lg:col-span-2">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
+                    Promotion
+                  </label>
+                  <select
+                    value={promoFilter}
+                    onChange={(e) => setPromoFilter(e.target.value)}
+                    className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg px-3 py-2 text-xs text-[#141413] focus:outline-none cursor-pointer"
+                  >
+                    <option value="ALL">Toutes</option>
+                    {availablePromos.map((y) => (
+                      <option key={y} value={String(y)}>
+                        Promo {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="lg:col-span-3">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
+                    Secteur
+                  </label>
+                  <select
+                    value={sectorFilter}
+                    onChange={(e) => setSectorFilter(e.target.value)}
+                    className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg px-3 py-2 text-xs text-[#141413] focus:outline-none cursor-pointer"
+                  >
+                    <option value="ALL">Tous les secteurs</option>
+                    {availableSectors.map((sec) => (
+                      <option key={sec} value={sec}>
+                        {sec}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="lg:col-span-3">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
+                    Pays / Ville
+                  </label>
+                  <select
+                    value={countryFilter}
+                    onChange={(e) => setCountryFilter(e.target.value)}
+                    className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg px-3 py-2 text-xs text-[#141413] focus:outline-none cursor-pointer"
+                  >
+                    <option value="ALL">Tous les pays</option>
+                    {availableCountries.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
-
-              <div className="lg:col-span-2">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
-                  Promotion
-                </label>
-                <select
-                  value={promoFilter}
-                  onChange={(e) => setPromoFilter(e.target.value)}
-                  className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg px-3 py-2 text-xs text-[#141413] focus:outline-none cursor-pointer"
-                >
-                  <option value="ALL">Toutes</option>
-                  {availablePromos.map((y) => (
-                    <option key={y} value={String(y)}>
-                      Promo {y}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="lg:col-span-3">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
-                  Secteur
-                </label>
-                <select
-                  value={sectorFilter}
-                  onChange={(e) => setSectorFilter(e.target.value)}
-                  className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg px-3 py-2 text-xs text-[#141413] focus:outline-none cursor-pointer"
-                >
-                  <option value="ALL">Tous les secteurs</option>
-                  {availableSectors.map((sec) => (
-                    <option key={sec} value={sec}>
-                      {sec}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="lg:col-span-3">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] mb-1">
-                  Pays / Ville
-                </label>
-                <select
-                  value={countryFilter}
-                  onChange={(e) => setCountryFilter(e.target.value)}
-                  className="w-full bg-[#F8F8F6] border border-black/15 focus:border-[#16324F] rounded-lg px-3 py-2 text-xs text-[#141413] focus:outline-none cursor-pointer"
-                >
-                  <option value="ALL">Tous les pays</option>
-                  {availableCountries.map((country) => (
-                    <option key={country} value={country}>
-                      {country}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
-          </div>
+          )}
 
           {/* Sub-navigation between Annuaire / Promotions / Carte */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setViewMode('ANNUAIRE')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 ${
-                viewMode === 'ANNUAIRE'
-                  ? 'bg-[#F2B705] text-[#141413]'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Fiches Membres ({filteredMembers.length})</span>
-            </button>
-
             <button
               type="button"
               onClick={() => setViewMode('PROMOTIONS')}
@@ -268,6 +287,27 @@ export const PromotionsView: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setViewMode('ANNUAIRE')}
+              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 ${
+                viewMode === 'ANNUAIRE'
+                  ? 'bg-[#F2B705] text-[#141413]'
+                  : 'bg-white/10 text-white hover:bg-white/20'
+              }`}
+            >
+              {isCurrentMemberUpToDate ? (
+                <Users className="w-3.5 h-3.5" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-[#F2B705]" />
+              )}
+              <span>
+                {isCurrentMemberUpToDate
+                  ? `Fiches Membres — Annuaire (${filteredMembers.length})`
+                  : 'Annuaire des Anciens Élèves (Cotisation à jour requise)'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setViewMode('CARTE')}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 ${
                 viewMode === 'CARTE'
@@ -275,7 +315,11 @@ export const PromotionsView: React.FC = () => {
                   : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >
-              <Globe className="w-3.5 h-3.5" />
+              {isCurrentMemberUpToDate ? (
+                <Globe className="w-3.5 h-3.5" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-[#F2B705]" />
+              )}
               <span>Carte Mondiale</span>
             </button>
           </div>
@@ -283,8 +327,157 @@ export const PromotionsView: React.FC = () => {
       </section>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        {viewMode === 'ANNUAIRE' && (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
+        {(currentRole === 'VISITEUR' || !activeCredential) && (
+          <div
+            role="alert"
+            className="bg-[#FEF8E6] dark:bg-[#2a2515] border border-[#F2B705] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-editorial"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#141413] text-[#F2B705] flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4" />
+              </div>
+              <div className="space-y-0.5 text-xs">
+                <div className="font-heading font-bold text-sm text-[#141413] dark:text-white">
+                  Compte Visiteur — Annuaire verrouillé, Promotions accessibles sans contacts ni profession
+                </div>
+                <p className="text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
+                  L’<strong>Annuaire des Anciens Élèves</strong> (fiches détaillées, carte mondiale,
+                  professions et coordonnées) est réservé exclusivement aux membres à jour de cotisation.
+                  En tant que visiteur, vous pouvez consulter les <strong>Promotions</strong> et la liste
+                  nominative de leurs membres sans accès à leurs contacts ni à leur profession.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => openAuthModal('anciens')}
+              className="px-4 py-2.5 rounded-lg bg-[#141413] hover:bg-black text-[#F2B705] text-xs font-semibold inline-flex items-center gap-2 shrink-0 cursor-pointer transition-colors self-start lg:self-auto"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>Se connecter</span>
+            </button>
+          </div>
+        )}
+
+        {activeCredential && currentRole !== 'VISITEUR' && !isCurrentMemberUpToDate && (
+          <div
+            role="alert"
+            className="bg-[#FEF8E6] dark:bg-[#2a2515] border border-[#F2B705] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-editorial"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#141413] text-[#F2B705] flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4" />
+              </div>
+              <div className="space-y-0.5 text-xs">
+                <div className="font-heading font-bold text-sm text-[#141413] dark:text-white">
+                  Cotisation non à jour — Annuaire verrouillé, professions et contacts masqués
+                </div>
+                <p className="text-[#4A4A48] dark:text-zinc-300 leading-relaxed">
+                  {currentMemberFinancialSummary
+                    ? `${currentMemberFinancialSummary.paidMonths.length} / 12 mois acquittés${
+                        currentMemberFinancialSummary.overdueMonths.length > 0
+                          ? ` (${currentMemberFinancialSummary.overdueMonths.length} mois à régulariser)`
+                          : ''
+                      }. `
+                    : ''}
+                  Vous pouvez consulter les Promotions et la liste des membres, mais l’Annuaire
+                  complet ainsi que les professions et contacts restent masqués jusqu’à régularisation.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                openPaymentModal({
+                  type: 'COTISATION_MENSUELLE',
+                  selectedMonths: currentMemberFinancialSummary?.overdueMonths,
+                })
+              }
+              className="px-4 py-2.5 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold inline-flex items-center gap-2 shrink-0 cursor-pointer transition-colors self-start lg:self-auto"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              <span>Régulariser ma cotisation</span>
+            </button>
+          </div>
+        )}
+
+        {(viewMode === 'ANNUAIRE' || viewMode === 'CARTE') && !isCurrentMemberUpToDate && (
+          <div className="bg-white dark:bg-[#1e1e1c] rounded-xl p-8 sm:p-10 shadow-editorial border border-[#F2B705]/60 max-w-3xl mx-auto text-center space-y-5">
+            <div className="w-14 h-14 rounded-full bg-[#FEF8E6] dark:bg-[#2a2515] text-[#141413] dark:text-[#F2B705] flex items-center justify-center mx-auto border border-[#F2B705]">
+              <Lock className="w-6 h-6" />
+            </div>
+            <div className="space-y-2">
+              <span className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#16324F] dark:text-[#F2B705]">
+                Accès réservé aux membres à jour de cotisation
+              </span>
+              <h2 className="text-2xl font-heading font-bold text-[#141413] dark:text-white">
+                {viewMode === 'CARTE'
+                  ? 'Carte Mondiale & Localisation des Anciens'
+                  : 'Annuaire des Anciens Élèves'}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4A4A48] dark:text-zinc-300 leading-relaxed max-w-xl mx-auto">
+                {currentRole === 'VISITEUR' || !activeCredential
+                  ? 'Un compte visiteur ne peut pas accéder à l’Annuaire complet des anciens élèves, ni consulter les professions et coordonnées des membres. Connectez-vous avec un compte à jour de cotisation ou consultez librement l’onglet Promotions.'
+                  : `Votre cotisation n’est pas encore à jour (${currentMemberFinancialSummary?.overdueMonths.length ?? 0} mois à régulariser). Régularisez votre situation pour débloquer l’Annuaire complet, les professions, la carte mondiale et la mise en relation directe.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              {currentRole === 'VISITEUR' || !activeCredential ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('anciens')}
+                    className="px-5 py-2.5 rounded-lg bg-[#141413] hover:bg-black text-[#F2B705] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <KeyRound className="w-4 h-4" />
+                    <span>Se connecter</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('adhesion')}
+                    className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 text-[#141413] dark:text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Adhérer à l’Amicale
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openPaymentModal({
+                        type: 'COTISATION_MENSUELLE',
+                        selectedMonths: currentMemberFinancialSummary?.overdueMonths,
+                      })
+                    }
+                    className="px-5 py-2.5 rounded-lg bg-[#F2B705] hover:bg-[#dfa704] text-[#141413] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>Régulariser ma cotisation</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('espace-membre')}
+                    className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 text-[#141413] dark:text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Mon Espace Membre
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setViewMode('PROMOTIONS')}
+                className="px-5 py-2.5 rounded-lg bg-[#16324F] hover:bg-[#1e4268] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+              >
+                <GraduationCap className="w-4 h-4" />
+                <span>Voir les Promotions et membres</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {viewMode === 'ANNUAIRE' && isCurrentMemberUpToDate && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Barre latérale de filtres épurée sur fond Blanc Pur (#FFFFFF) */}
             <aside className="lg:col-span-3 bg-[#FFFFFF] dark:bg-[#1e1e1c] rounded-xl p-6 shadow-editorial border border-black/5 dark:border-white/10 space-y-6 lg:sticky lg:top-24">
@@ -309,15 +502,24 @@ export const PromotionsView: React.FC = () => {
               </div>
 
               <div className="space-y-4 text-xs">
-                <label className="flex items-center gap-2.5 p-3 rounded-lg bg-[#FEF8E6] dark:bg-[#2a2719] text-[#141413] dark:text-[#FEF8E6] cursor-pointer font-medium">
-                  <input
-                    type="checkbox"
-                    checked={mentorsOnly}
-                    onChange={(e) => setMentorsOnly(e.target.checked)}
-                    className="rounded border-black/20 text-[#16324F] focus:ring-[#F2B705]"
-                  />
-                  <span>Disponibles pour mentorat uniquement</span>
-                </label>
+                {isCurrentMemberUpToDate ? (
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-[#FEF8E6] dark:bg-[#2a2719] text-[#141413] dark:text-[#FEF8E6] cursor-pointer font-medium">
+                    <input
+                      type="checkbox"
+                      checked={mentorsOnly}
+                      onChange={(e) => setMentorsOnly(e.target.checked)}
+                      className="rounded border-black/20 text-[#16324F] focus:ring-[#F2B705]"
+                    />
+                    <span>Disponibles pour mentorat uniquement</span>
+                  </label>
+                ) : (
+                  <div className="flex items-start gap-2 p-3 rounded-lg bg-[#F8F8F6] dark:bg-[#141413] border border-black/10 dark:border-white/10 text-[11px] text-[#4A4A48] dark:text-zinc-300">
+                    <Lock className="w-3.5 h-3.5 text-[#16324F] dark:text-[#F2B705] shrink-0 mt-0.5" />
+                    <span>
+                      Filtre « Mentors &amp; Collège des Dirigeants » bloqué (cotisation à jour requise).
+                    </span>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4A4A48] dark:text-zinc-400 mb-1.5">
@@ -410,10 +612,10 @@ export const PromotionsView: React.FC = () => {
                     >
                       <div className="space-y-4">
                         <div className="flex items-start gap-4">
-                          {/* Portrait circulaire avec liseré Jaune Solaire pour les mentors */}
+                          {/* Portrait circulaire avec liseré Jaune Solaire pour les mentors (membres à jour uniquement) */}
                           <div
                             className={`w-16 h-16 rounded-full overflow-hidden shrink-0 flex items-center justify-center font-heading font-bold text-lg bg-[#16324F] text-white ${
-                              member.isMentor
+                              isCurrentMemberUpToDate && member.isMentor
                                 ? 'border-2 border-[#F2B705] ring-2 ring-[#FEF8E6] dark:ring-[#F2B705]/25'
                                 : 'border border-black/15 dark:border-white/20'
                             }`}
@@ -457,7 +659,7 @@ export const PromotionsView: React.FC = () => {
                           </div>
                         </div>
 
-                        {member.isMentor && (
+                        {isCurrentMemberUpToDate && member.isMentor && (
                           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEF8E6] text-[#141413] text-[11px] font-semibold">
                             <Sparkles className="w-3 h-3 text-[#141413]" />
                             <span>Disponible pour mentorat</span>
@@ -552,20 +754,37 @@ export const PromotionsView: React.FC = () => {
                       className="bg-[#F8F8F6] dark:bg-[#141413] rounded-xl p-5 flex items-center justify-between gap-3 border border-black/5 dark:border-white/10"
                     >
                       <div className="min-w-0">
-                        <h4 className="text-sm font-heading font-bold text-[#141413] dark:text-white truncate">
-                          {member.firstName} {member.lastName}
-                        </h4>
-                        <p className="text-xs text-[#4A4A48] dark:text-zinc-400 truncate">
-                          {member.currentRole}
-                        </p>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="text-sm font-heading font-bold text-[#141413] dark:text-white truncate">
+                            {member.firstName} {member.lastName}
+                          </h4>
+                          {member.isRep && (
+                            <span className="text-[10px] font-semibold text-[#16324F] dark:text-[#F2B705]">
+                              Délégué
+                            </span>
+                          )}
+                        </div>
+                        {isCurrentMemberUpToDate ? (
+                          <p className="text-xs text-[#4A4A48] dark:text-zinc-400 truncate mt-0.5">
+                            {member.currentRole}
+                            {member.company ? ` · ${member.company}` : ''}
+                          </p>
+                        ) : (
+                          <p className="text-[11px] text-[#4A4A48] dark:text-zinc-400 mt-0.5 inline-flex items-center gap-1">
+                            <Lock className="w-3 h-3 text-[#C2410C] dark:text-[#F2B705] shrink-0" />
+                            <span>Profession et contacts masqués (cotisation à jour requise)</span>
+                          </p>
+                        )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenContact(member)}
-                        className="px-3 py-1.5 rounded-lg bg-[#F2B705] text-[#141413] text-xs font-semibold shrink-0 cursor-pointer"
-                      >
-                        Contacter
-                      </button>
+                      {isCurrentMemberUpToDate && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenContact(member)}
+                          className="px-3 py-1.5 rounded-lg bg-[#F2B705] text-[#141413] text-xs font-semibold shrink-0 cursor-pointer"
+                        >
+                          Contacter
+                        </button>
+                      )}
                     </div>
                   ))}
               </div>
@@ -573,7 +792,7 @@ export const PromotionsView: React.FC = () => {
           </div>
         )}
 
-        {viewMode === 'CARTE' && (
+        {viewMode === 'CARTE' && isCurrentMemberUpToDate && (
           <AlumniWorldMap
             members={members}
             onViewCard={(member) => setViewingCardMember(member)}
@@ -599,9 +818,16 @@ export const PromotionsView: React.FC = () => {
             </div>
 
             <form onSubmit={handleSendContact} className="space-y-4 text-xs">
+              {currentRole === 'VISITEUR' && (
+                <div className="p-3 rounded-lg bg-[#FEF8E6] dark:bg-[#2a2515] border border-[#F2B705] text-[11px] text-[#141413] dark:text-zinc-200">
+                  Mode Visiteur : votre message transitera uniquement par le secrétariat (aucun accès aux coordonnées directes ni aux sollicitations de mentorat).
+                </div>
+              )}
               <div>
                 <label className="block font-semibold text-[#141413] dark:text-white mb-1">
-                  Votre message ou objet de mentorat
+                  {isCurrentMemberUpToDate && contactTarget.isMentor
+                    ? 'Votre message ou objet de mentorat'
+                    : 'Votre message à transmettre'}
                 </label>
                 <textarea
                   rows={4}

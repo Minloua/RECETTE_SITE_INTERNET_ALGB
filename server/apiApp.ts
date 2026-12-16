@@ -120,10 +120,15 @@ export function createApiApp(): Express {
         : null;
 
     const isUpToDate = currentUser ? computeMemberUpToDate(currentUser.id, db) : false;
-    const canSeeCareers = isAdminOrFinance || (effectiveRole !== 'VISITEUR' && isUpToDate);
+    const isExemptFromCotisationGate =
+      effectiveRole === 'SUPER_ADMIN' ||
+      effectiveRole === 'RESPONSABLE_FINANCE' ||
+      effectiveRole === 'RESPONSABLE_COMM';
+    const canSeeCareers =
+      isAdminOrFinance || isExemptFromCotisationGate || (effectiveRole !== 'VISITEUR' && isUpToDate);
 
     const sanitizedMembers = db.members.map((m) =>
-      sanitizeMemberForViewer(m, effectiveRole, currentUser?.id)
+      sanitizeMemberForViewer(m, effectiveRole, currentUser?.id, canSeeCareers)
     );
 
     const scopedTransactions = isAdminOrFinance
@@ -138,6 +143,13 @@ export function createApiApp(): Express {
       ? [sanitizeCredential(matchedCred)]
       : [];
 
+    const sanitizedPromotions = canSeeCareers
+      ? db.promotions
+      : db.promotions.map((p) => ({
+          ...p,
+          delegateContact: 'contact-protege@algb.ci',
+        }));
+
     res.json({
       ok: true,
       session: matchedCred
@@ -151,19 +163,13 @@ export function createApiApp(): Express {
       visitorAllowedMenus: db.visitorAllowedMenus,
       roleMenuPermissions: db.roleMenuPermissions,
       members: sanitizedMembers,
-      promotions: db.promotions,
+      promotions: sanitizedPromotions,
       projects: db.projects,
-      jobOffers: canSeeCareers
-        ? db.jobOffers
-        : db.jobOffers.map((j) => ({
-            ...j,
-            contactEmail: '',
-            contactPhone: '',
-            applicationUrl: '',
-            applicationSubject: '',
-            applicationDocuments: [],
-            applicationInstructions: '',
-          })),
+      jobOffers: canSeeCareers ? db.jobOffers : [],
+      protectedStats: {
+        jobOffersCount: db.jobOffers.length,
+        mentorsCount: db.members.filter((m) => m.isMentor).length,
+      },
       news: db.news,
       events: db.events,
       transactions: scopedTransactions,
@@ -746,7 +752,7 @@ export function createApiApp(): Express {
   // ===================================================================
   // 4. CRYPTOGRAPHIC QR SIGNING & EVENT SCANNER VERIFICATION
   // ===================================================================
-  app.post('/api/qr/sign', (req: Request, res: Response) => {
+  app.post('/api/qr/sign', requireAuth, (req: Request, res: Response) => {
     const db = getDb();
     const { memberId, cardId } = (req.body || {}) as { memberId?: string; cardId?: string };
     const member = db.members.find(
@@ -768,7 +774,7 @@ export function createApiApp(): Express {
     });
   });
 
-  app.post('/api/qr/verify', (req: Request, res: Response) => {
+  app.post('/api/qr/verify', requireAuth, (req: Request, res: Response) => {
     const db = getDb();
     const { memberId, cardId, ts, sig } = (req.body || {}) as {
       memberId?: string;
@@ -1122,6 +1128,22 @@ export function createApiApp(): Express {
           db.projects = data as Project[];
         }
         if (slice === 'jobOffers' && Array.isArray(data)) {
+          const cred = db.credentials.find((c) => c.id === session.credentialId && c.isActive);
+          const isExempt =
+            session.role === 'SUPER_ADMIN' ||
+            session.role === 'RESPONSABLE_FINANCE' ||
+            session.role === 'RESPONSABLE_COMM' ||
+            session.role === 'ADMIN';
+          const upToDate = cred?.linkedMemberId
+            ? computeMemberUpToDate(cred.linkedMemberId, db)
+            : false;
+          if (!isExempt && !upToDate) {
+            res.status(403).json({
+              ok: false,
+              error: 'Cotisation à jour requise pour publier ou modifier une offre Carrières.',
+            });
+            return;
+          }
           db.jobOffers = data as JobOffer[];
         }
         if (slice === 'transactions' && Array.isArray(data) && (isFinance || session.role === 'DELEGUE')) {
@@ -1136,15 +1158,32 @@ export function createApiApp(): Express {
           db.members = [data as AlumniMember, ...db.members];
         }
         break;
-      case 'mentorshipRequests':
+      case 'mentorshipRequests': {
         if (!session) {
           res.status(401).json({ ok: false, error: 'Authentification requise.' });
+          return;
+        }
+        const cred = db.credentials.find((c) => c.id === session.credentialId && c.isActive);
+        const isExempt =
+          session.role === 'SUPER_ADMIN' ||
+          session.role === 'RESPONSABLE_FINANCE' ||
+          session.role === 'RESPONSABLE_COMM' ||
+          session.role === 'ADMIN';
+        const upToDate = cred?.linkedMemberId
+          ? computeMemberUpToDate(cred.linkedMemberId, db)
+          : false;
+        if (!isExempt && !upToDate) {
+          res.status(403).json({
+            ok: false,
+            error: 'Cotisation à jour requise pour accéder au Mentorat & Collège des Dirigeants.',
+          });
           return;
         }
         if (Array.isArray(data)) {
           db.mentorshipRequests = data as MentorshipRequestRecord[];
         }
         break;
+      }
       case 'jobApplications':
         res.status(403).json({
           ok: false,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, KeyRound, Lock } from 'lucide-react';
 import { NavigationTab, useApp } from '../context/AppContext';
 
 const TAB_LABELS: Record<NavigationTab, string> = {
@@ -23,10 +23,19 @@ const TAB_LABELS: Record<NavigationTab, string> = {
 };
 
 export const PageBackBar: React.FC = () => {
-  const { activeTab, previousTab, goBack, setActiveTab } = useApp();
+  const {
+    activeTab,
+    previousTab,
+    goBack,
+    setActiveTab,
+    currentRole,
+    activeCredential,
+    openAuthModal,
+  } = useApp();
 
   const currentLabel = TAB_LABELS[activeTab] || 'Page';
   const previousLabel = previousTab ? TAB_LABELS[previousTab] : null;
+  const isVisitor = currentRole === 'VISITEUR' || !activeCredential;
 
   return (
     <div className="bg-[#FFFFFF] dark:bg-[#191917] border-b border-[#141413]/10 dark:border-white/10 transition-colors no-print">
@@ -73,6 +82,46 @@ export const PageBackBar: React.FC = () => {
           )}
         </nav>
       </div>
+
+      {isVisitor && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="bg-[#FEF8E6] dark:bg-[#242014] border-t border-[#F2B705]/60"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-xs">
+            <div className="flex items-start sm:items-center gap-2.5">
+              <span className="w-6 h-6 rounded-md bg-[#141413] text-[#F2B705] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                <Lock className="w-3.5 h-3.5" />
+              </span>
+              <p className="text-[#141413] dark:text-zinc-200 leading-snug">
+                <strong className="font-bold">Compte Visiteur :</strong> vous n’avez pas accès aux
+                données qui demandent d’être à jour de vos cotisations (Annuaire des Anciens Élèves,
+                professions et contacts des membres, Espace Membre, Carrières au cœur du réseau,
+                Mentorat &amp; Collège des Dirigeants, statuts de cotisations et QR Code). Les
+                Promotions restent consultables sans contacts ni profession.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 pl-8 md:pl-0">
+              <button
+                type="button"
+                onClick={() => openAuthModal()}
+                className="px-3 py-1.5 rounded-lg bg-[#141413] hover:bg-black text-[#F2B705] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <KeyRound className="w-3 h-3" />
+                <span>Se connecter</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('adhesion')}
+                className="px-3 py-1.5 rounded-lg border border-[#141413]/25 dark:border-white/25 text-[#141413] dark:text-white text-[11px] font-semibold cursor-pointer"
+              >
+                Adhérer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

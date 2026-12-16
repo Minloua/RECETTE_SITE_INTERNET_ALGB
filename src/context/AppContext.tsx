@@ -17,7 +17,6 @@ import {
   INITIAL_JOB_OFFERS,
   INITIAL_NEWS,
   INITIAL_EVENTS,
-  INITIAL_TRANSACTIONS,
   AssociationSettings,
   INITIAL_SETTINGS,
   FINANCIAL_CONSTANTS,
@@ -28,8 +27,6 @@ import {
   INITIAL_VIDEOS,
   MentorshipRequestRecord,
   JobApplicationRecord,
-  INITIAL_MENTORSHIP_REQUESTS,
-  INITIAL_JOB_APPLICATIONS,
 } from '../data/mockData';
 import { DEFAULT_GOOGLE_SCRIPT_URL } from '../data/enrollmentData';
 import {
@@ -49,6 +46,7 @@ import {
   DEFAULT_ROLE_MENU_PERMISSIONS,
   DEFAULT_VISITOR_ALLOWED_MENUS,
   generateAckToken,
+  isRoleExemptFromCotisationGate,
   MENU_DEFINITIONS,
   PROFILE_ACCESS_MATRIX,
   QrAccessAuthResult,
@@ -211,6 +209,7 @@ interface AppContextType {
   promotions: Promotion[];
   projects: Project[];
   jobOffers: JobOffer[];
+  protectedStats: { jobOffersCount: number; mentorsCount: number };
   news: NewsItem[];
   events: EventItem[];
   transactions: MemberTransaction[];
@@ -592,10 +591,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authRedirectTab, setAuthRedirectTab] = useState<NavigationTab | null>(null);
 
-  const [members, setMembers] = useState<AlumniMember[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.MEMBERS);
-    return saved ? JSON.parse(saved) : INITIAL_MEMBERS;
-  });
+  const [members, setMembers] = useState<AlumniMember[]>(() =>
+    INITIAL_MEMBERS.map((m) => ({
+      ...m,
+      profession: '',
+      currentRole: '',
+      company: '',
+      sector: '',
+      situation: undefined,
+      mainFormation: undefined,
+      skills: [],
+      skillLevel: undefined,
+      experienceYears: undefined,
+      certifications: [],
+      services: undefined,
+      bio: '',
+      linkedin: undefined,
+      email: 'contact-protege@algb.ci',
+      phone: undefined,
+      whatsapp: undefined,
+      observations: undefined,
+      isMentor: false,
+      availabilities: [],
+      membershipStatus: 'EN_ATTENTE' as const,
+    }))
+  );
 
   const [photos, setPhotos] = useState<GalleryPhoto[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.PHOTOS);
@@ -609,7 +629,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [promotions, setPromotions] = useState<Promotion[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.PROMOTIONS);
-    return saved ? JSON.parse(saved) : INITIAL_PROMOTIONS;
+    const list: Promotion[] = saved ? JSON.parse(saved) : INITIAL_PROMOTIONS;
+    return list.map((p) => ({ ...p, delegateContact: 'contact-protege@algb.ci' }));
   });
 
   const [projects, setProjects] = useState<Project[]>(() => {
@@ -617,9 +638,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : INITIAL_PROJECTS;
   });
 
-  const [jobOffers, setJobOffers] = useState<JobOffer[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.JOBS);
-    return saved ? JSON.parse(saved) : INITIAL_JOB_OFFERS;
+  const [jobOffers, setJobOffers] = useState<JobOffer[]>([]);
+  const [protectedStats, setProtectedStats] = useState<{
+    jobOffersCount: number;
+    mentorsCount: number;
+  }>({
+    jobOffersCount: INITIAL_JOB_OFFERS.length,
+    mentorsCount: INITIAL_MEMBERS.filter((m) => m.isMentor).length,
   });
 
   const [news, setNews] = useState<NewsItem[]>(() => {
@@ -632,28 +657,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : INITIAL_EVENTS;
   });
 
-  const [transactions, setTransactions] = useState<MemberTransaction[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
-    return saved ? JSON.parse(saved) : INITIAL_TRANSACTIONS;
-  });
+  const [transactions, setTransactions] = useState<MemberTransaction[]>([]);
 
-  const [mentorshipRequests, setMentorshipRequests] = useState<MentorshipRequestRecord[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.MENTORSHIP_REQUESTS);
-      return saved ? JSON.parse(saved) : INITIAL_MENTORSHIP_REQUESTS;
-    } catch {
-      return INITIAL_MENTORSHIP_REQUESTS;
-    }
-  });
+  const [mentorshipRequests, setMentorshipRequests] = useState<MentorshipRequestRecord[]>([]);
 
-  const [jobApplications, setJobApplications] = useState<JobApplicationRecord[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.JOB_APPLICATIONS);
-      return saved ? JSON.parse(saved) : INITIAL_JOB_APPLICATIONS;
-    } catch {
-      return INITIAL_JOB_APPLICATIONS;
-    }
-  });
+  const [jobApplications, setJobApplications] = useState<JobApplicationRecord[]>([]);
 
   const [newsletterSubscribers, setNewsletterSubscribers] = useState<string[]>(() => {
     try {
@@ -768,19 +776,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(members));
+      if (currentRole === 'VISITEUR') {
+        localStorage.removeItem(STORAGE_KEYS.MEMBERS);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(members));
+      }
     } catch {
       // ignore
     }
-  }, [members]);
+  }, [members, currentRole]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
+      if (currentRole === 'VISITEUR') {
+        localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
+      }
     } catch {
       // ignore
     }
-  }, [transactions]);
+  }, [transactions, currentRole]);
 
   useEffect(() => {
     try {
@@ -792,11 +808,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(jobOffers));
+      if (currentRole === 'VISITEUR') {
+        localStorage.removeItem(STORAGE_KEYS.JOBS);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(jobOffers));
+      }
     } catch {
       // ignore
     }
-  }, [jobOffers]);
+  }, [jobOffers, currentRole]);
 
   useEffect(() => {
     try {
@@ -860,19 +880,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.MENTORSHIP_REQUESTS, JSON.stringify(mentorshipRequests));
+      if (currentRole === 'VISITEUR') {
+        localStorage.removeItem(STORAGE_KEYS.MENTORSHIP_REQUESTS);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.MENTORSHIP_REQUESTS, JSON.stringify(mentorshipRequests));
+      }
     } catch {
       // ignore
     }
-  }, [mentorshipRequests]);
+  }, [mentorshipRequests, currentRole]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.JOB_APPLICATIONS, JSON.stringify(jobApplications));
+      if (currentRole === 'VISITEUR') {
+        localStorage.removeItem(STORAGE_KEYS.JOB_APPLICATIONS);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.JOB_APPLICATIONS, JSON.stringify(jobApplications));
+      }
     } catch {
       // ignore
     }
-  }, [jobApplications]);
+  }, [jobApplications, currentRole]);
 
   useEffect(() => {
     try {
@@ -920,6 +948,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         promotions?: Promotion[];
         projects?: Project[];
         jobOffers?: JobOffer[];
+        protectedStats?: { jobOffersCount: number; mentorsCount: number };
         news?: NewsItem[];
         events?: EventItem[];
         transactions?: MemberTransaction[];
@@ -939,6 +968,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (Array.isArray(payload.promotions)) setPromotions(payload.promotions);
       if (Array.isArray(payload.projects)) setProjects(payload.projects);
       if (Array.isArray(payload.jobOffers)) setJobOffers(payload.jobOffers);
+      if (payload.protectedStats) setProtectedStats(payload.protectedStats);
       if (Array.isArray(payload.news)) setNews(payload.news);
       if (Array.isArray(payload.events)) setEvents(payload.events);
       if (Array.isArray(payload.transactions)) setTransactions(payload.transactions);
@@ -958,6 +988,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveCredentialState(null);
         setCurrentRole('VISITEUR');
         setCurrentUser(null);
+        setJobOffers([]);
+        setTransactions([]);
+        setMentorshipRequests([]);
+        setJobApplications([]);
+        localStorage.removeItem(STORAGE_KEYS.JOBS);
+        localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+        localStorage.removeItem(STORAGE_KEYS.MENTORSHIP_REQUESTS);
+        localStorage.removeItem(STORAGE_KEYS.JOB_APPLICATIONS);
       }
     } catch {
       // Offline mode: retained from localStorage
@@ -1647,7 +1685,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
-    if (!UNRESTRICTED_ACCESS_OVERRIDE && (!currentUser || !isCurrentMemberUpToDate)) {
+    if (!UNRESTRICTED_ACCESS_OVERRIDE && !isCurrentMemberUpToDate) {
       addToast(
         'warning',
         'Cotisation non à jour',
@@ -1743,11 +1781,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return null;
     }
 
-    if (!UNRESTRICTED_ACCESS_OVERRIDE && (!currentUser || !isCurrentMemberUpToDate)) {
+    if (!UNRESTRICTED_ACCESS_OVERRIDE && !isCurrentMemberUpToDate) {
       addToast(
         'warning',
         'Cotisation non à jour',
-        'Régularisez votre cotisation pour accéder au « Collège des Parrains » et solliciter un mentor.',
+        'Régularisez votre cotisation pour débloquer l’encart « Mentorat & Collège des Dirigeants » et solliciter un mentor.',
         {
           badge: 'Cotisation requise',
           actionLabel: 'Régulariser →',
@@ -1826,6 +1864,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     bio?: string;
     availabilities?: string[];
   }) => {
+    if (!UNRESTRICTED_ACCESS_OVERRIDE && (currentRole === 'VISITEUR' || !activeCredential)) {
+      addToast(
+        'warning',
+        'Connexion requise',
+        'Connectez-vous avec un compte membre à jour de cotisation pour débloquer « Mentorat & Collège des Dirigeants ».',
+        {
+          badge: 'Règle Mentorat ALGB',
+          actionLabel: 'Se connecter →',
+          onAction: () => openAuthModal('mentorat'),
+        }
+      );
+      return;
+    }
+
+    if (!UNRESTRICTED_ACCESS_OVERRIDE && !isCurrentMemberUpToDate) {
+      addToast(
+        'warning',
+        'Cotisation non à jour',
+        'Débloquez l’encart « Mentorat & Collège des Dirigeants » en régularisant votre cotisation.',
+        {
+          badge: 'Cotisation requise',
+          actionLabel: 'Régulariser →',
+          onAction: () => {
+            if (currentUser) {
+              openPaymentModal({
+                type: 'COTISATION_MENSUELLE',
+                selectedMonths: currentMemberFinancialSummary?.overdueMonths,
+              });
+            } else {
+              setActiveTab('espace-membre');
+            }
+          },
+        }
+      );
+      return;
+    }
+
     const targetMember = currentUser || (UNRESTRICTED_ACCESS_OVERRIDE ? members[0] || null : null);
     if (targetMember) {
       updateMemberProfile(targetMember.id, {
@@ -1849,8 +1924,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     addToast(
       'info',
-      'Candidature Mentor enregistrée',
-      'Connectez-vous ou finalisez votre adhésion pour activer votre badge Mentor sur votre fiche.'
+      'Profil fonctionnel actif',
+      'Votre profil dispose des droits d’accès sans fiche membre rattachée dans l’annuaire.'
     );
   };
 
@@ -2745,14 +2820,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     ? getMemberFinancialSummary(currentUser.id)
     : null;
 
+  const isExemptFromCotisationGate = isRoleExemptFromCotisationGate(currentRole);
+
   const isCurrentMemberUpToDate =
     UNRESTRICTED_ACCESS_OVERRIDE ||
     Boolean(
       currentRole !== 'VISITEUR' &&
         activeCredential &&
-        currentUser &&
-        currentUser.membershipStatus === 'A_JOUR' &&
-        currentMemberFinancialSummary?.statusFinancial === 'A_JOUR'
+        (isExemptFromCotisationGate ||
+          (currentUser &&
+            currentUser.membershipStatus === 'A_JOUR' &&
+            currentMemberFinancialSummary?.statusFinancial === 'A_JOUR'))
     );
 
   const addAiKnowledgeEntry = (params: {
@@ -3067,6 +3145,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActiveCredentialState(null);
     setCurrentRole('VISITEUR');
     setCurrentUser(null);
+    setJobOffers([]);
+    setTransactions([]);
+    setMentorshipRequests([]);
+    setJobApplications([]);
+    localStorage.removeItem(STORAGE_KEYS.JOBS);
+    localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+    localStorage.removeItem(STORAGE_KEYS.MENTORSHIP_REQUESTS);
+    localStorage.removeItem(STORAGE_KEYS.JOB_APPLICATIONS);
+    localStorage.removeItem(STORAGE_KEYS.MEMBERS);
 
     const normalizedActive = activeTab === 'galerie' ? 'mediatheque' : activeTab;
     const canKeepActive =
@@ -3482,15 +3569,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.clear();
     void syncServerSlice('resetDemo', true);
     setSettings(INITIAL_SETTINGS);
-    setMembers(INITIAL_MEMBERS);
-    setPromotions(INITIAL_PROMOTIONS);
+    setMembers(
+      INITIAL_MEMBERS.map((m) => ({
+        ...m,
+        profession: '',
+        currentRole: '',
+        company: '',
+        sector: '',
+        situation: undefined,
+        mainFormation: undefined,
+        skills: [],
+        skillLevel: undefined,
+        experienceYears: undefined,
+        certifications: [],
+        services: undefined,
+        bio: '',
+        linkedin: undefined,
+        email: 'contact-protege@algb.ci',
+        phone: undefined,
+        whatsapp: undefined,
+        observations: undefined,
+        isMentor: false,
+        availabilities: [],
+        membershipStatus: 'EN_ATTENTE' as const,
+      }))
+    );
+    setPromotions(INITIAL_PROMOTIONS.map((p) => ({ ...p, delegateContact: 'contact-protege@algb.ci' })));
     setProjects(INITIAL_PROJECTS);
-    setJobOffers(INITIAL_JOB_OFFERS);
+    setJobOffers([]);
+    setProtectedStats({
+      jobOffersCount: INITIAL_JOB_OFFERS.length,
+      mentorsCount: INITIAL_MEMBERS.filter((m) => m.isMentor).length,
+    });
     setNews(INITIAL_NEWS);
     setEvents(INITIAL_EVENTS);
-    setTransactions(INITIAL_TRANSACTIONS);
-    setMentorshipRequests(INITIAL_MENTORSHIP_REQUESTS);
-    setJobApplications(INITIAL_JOB_APPLICATIONS);
+    setTransactions([]);
+    setMentorshipRequests([]);
+    setJobApplications([]);
     setNewsletterSubscribers([]);
     setPhotos(INITIAL_PHOTOS);
     setVideos(INITIAL_VIDEOS);
@@ -3530,6 +3645,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         promotions,
         projects,
         jobOffers,
+        protectedStats,
         news,
         events,
         transactions,

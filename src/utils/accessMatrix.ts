@@ -9,15 +9,24 @@ import type { NavigationTab, UserRole } from '../context/AppContext';
  */
 export const UNRESTRICTED_ACCESS_OVERRIDE = false;
 
+export const COTISATION_EXEMPT_ROLES: ReadonlyArray<UserRole> = [
+  'SUPER_ADMIN',
+  'RESPONSABLE_FINANCE',
+  'RESPONSABLE_COMM',
+];
+
+export const isRoleExemptFromCotisationGate = (role: UserRole): boolean =>
+  COTISATION_EXEMPT_ROLES.includes(role);
+
 export interface ProfileAccessRule {
   role: UserRole;
   label: string;
   scopeLabel: string;
   scopeType: 'NONE' | 'SELF_ONLY' | 'PROMO_ONLY' | 'ALL_MEMBERS';
   canUpdateAllPaymentTables: boolean;
-  mentorshipAccessRule: 'NONE' | 'UP_TO_DATE_ONLY';
+  mentorshipAccessRule: 'NONE' | 'UP_TO_DATE_ONLY' | 'EXEMPT';
   mentorshipRuleLabel: string;
-  careersAccessRule: 'NONE' | 'UP_TO_DATE_ONLY';
+  careersAccessRule: 'NONE' | 'UP_TO_DATE_ONLY' | 'EXEMPT';
   careersRuleLabel: string;
   description: string;
 }
@@ -56,9 +65,10 @@ export const MENU_DEFINITIONS: MenuDefinition[] = [
   },
   {
     tab: 'anciens',
-    label: 'Annuaire des Membres',
+    label: 'Annuaire & Promotions',
     category: 'PUBLIC',
-    description: 'Annuaire officiel des membres, promotions, mentors et carte mondiale.',
+    description:
+      'Promotions accessibles à tous (sans contacts ni profession). L’Annuaire officiel des anciens élèves et la carte mondiale sont réservés aux membres à jour de cotisation.',
   },
   {
     tab: 'reseau',
@@ -297,12 +307,12 @@ export const PROFILE_ACCESS_MATRIX: Record<UserRole, ProfileAccessRule> = {
     scopeLabel: 'Communication & espace personnel',
     scopeType: 'SELF_ONLY',
     canUpdateAllPaymentTables: false,
-    mentorshipAccessRule: 'UP_TO_DATE_ONLY',
-    mentorshipRuleLabel: 'Trouver un Mentor & Collège des Parrains : si cotisation à jour',
-    careersAccessRule: 'UP_TO_DATE_ONLY',
-    careersRuleLabel: 'Carrières au cœur du réseau : si cotisation à jour',
+    mentorshipAccessRule: 'EXEMPT',
+    mentorshipRuleLabel: 'Mentorat & Collège des Dirigeants : accès profil sans exigence de cotisation',
+    careersAccessRule: 'EXEMPT',
+    careersRuleLabel: 'Carrières au cœur du réseau : accès profil sans exigence de cotisation',
     description:
-      'Gère les communiqués officiels, actualités et base IA. L’accès personnel aux carrières et au mentorat est conditionné au statut de cotisation à jour.',
+      'Gère les communiqués officiels, actualités et base IA. Accède aux données de son profil et aux espaces réseau sans avoir besoin d’être à jour de cotisation.',
   },
   RESPONSABLE_FINANCE: {
     role: 'RESPONSABLE_FINANCE',
@@ -310,12 +320,12 @@ export const PROFILE_ACCESS_MATRIX: Record<UserRole, ProfileAccessRule> = {
     scopeLabel: 'Tous les membres & Trésorerie',
     scopeType: 'ALL_MEMBERS',
     canUpdateAllPaymentTables: true,
-    mentorshipAccessRule: 'UP_TO_DATE_ONLY',
-    mentorshipRuleLabel: 'Trouver un Mentor & Collège des Parrains : si cotisation à jour',
-    careersAccessRule: 'UP_TO_DATE_ONLY',
-    careersRuleLabel: 'Carrières au cœur du réseau : si cotisation à jour',
+    mentorshipAccessRule: 'EXEMPT',
+    mentorshipRuleLabel: 'Mentorat & Collège des Dirigeants : accès profil sans exigence de cotisation',
+    careersAccessRule: 'EXEMPT',
+    careersRuleLabel: 'Carrières au cœur du réseau : accès profil sans exigence de cotisation',
     description:
-      'Accès complet à la console trésorerie, encaissements en FCFA, pointages QR et tables comptables.',
+      'Accès complet à la console trésorerie, encaissements en FCFA, pointages QR et tables comptables, ainsi qu’aux données de son profil sans exigence de cotisation.',
   },
   ADMIN: {
     role: 'ADMIN',
@@ -336,12 +346,12 @@ export const PROFILE_ACCESS_MATRIX: Record<UserRole, ProfileAccessRule> = {
     scopeLabel: 'Autorité totale (Toutes tables)',
     scopeType: 'ALL_MEMBERS',
     canUpdateAllPaymentTables: true,
-    mentorshipAccessRule: 'UP_TO_DATE_ONLY',
-    mentorshipRuleLabel: 'Trouver un Mentor & Collège des Parrains : si cotisation à jour',
-    careersAccessRule: 'UP_TO_DATE_ONLY',
-    careersRuleLabel: 'Carrières au cœur du réseau : si cotisation à jour',
+    mentorshipAccessRule: 'EXEMPT',
+    mentorshipRuleLabel: 'Mentorat & Collège des Dirigeants : accès profil sans exigence de cotisation',
+    careersAccessRule: 'EXEMPT',
+    careersRuleLabel: 'Carrières au cœur du réseau : accès profil sans exigence de cotisation',
     description:
-      'Contrôle complet sur tous les credentials, menus visiteurs, espaces de paiement et exports.',
+      'Contrôle complet sur tous les credentials, menus visiteurs, espaces de paiement, exports et données de son profil sans exigence de cotisation.',
   },
 };
 

@@ -12,6 +12,7 @@ import {
   LogIn,
   LogOut,
   ChevronDown,
+  Lock,
 } from 'lucide-react';
 
 interface NavPoleDropdown {
@@ -27,6 +28,7 @@ export const Header: React.FC = () => {
     currentRole,
     currentUser,
     activeCredential,
+    isCurrentMemberUpToDate,
     canAccessTab,
     openAuthModal,
     logoutSession,
@@ -83,9 +85,27 @@ export const Header: React.FC = () => {
       id: 'reseau',
       label: 'Réseau',
       items: [
-        { tab: 'anciens', label: 'Annuaire', description: 'Promotions & Base des compétences BDR' },
-        { tab: 'reseau', label: 'Carrières', description: 'Offres & opportunités exécutives' },
-        { tab: 'mentorat', label: 'Mentorat', description: 'Collège des Parrains & dirigeants' },
+        {
+          tab: 'anciens',
+          label: 'Annuaire',
+          description: isCurrentMemberUpToDate
+            ? 'Annuaire, Promotions & Base des compétences BDR'
+            : 'Promotions publiques · Annuaire réservé (cotisation à jour)',
+        },
+        {
+          tab: 'reseau',
+          label: 'Carrières',
+          description: isCurrentMemberUpToDate
+            ? 'Offres & opportunités exécutives'
+            : 'Réservé aux membres à jour de cotisation',
+        },
+        {
+          tab: 'mentorat',
+          label: 'Mentorat',
+          description: isCurrentMemberUpToDate
+            ? 'Collège des Parrains & dirigeants'
+            : 'Réservé aux membres à jour de cotisation',
+        },
         { tab: 'mediatheque', label: 'Médiathèque', description: 'Archives photo & chaîne vidéo' },
       ],
     },
@@ -231,7 +251,19 @@ export const Header: React.FC = () => {
                                 : 'text-white hover:bg-white/10 hover:text-[#F2B705]'
                             }`}
                           >
-                            <div className="text-xs font-bold leading-tight">{sub.label}</div>
+                            <div className="text-xs font-bold leading-tight flex items-center justify-between gap-2">
+                              <span>{sub.label}</span>
+                              {!isCurrentMemberUpToDate &&
+                                (sub.tab === 'anciens' ||
+                                  sub.tab === 'reseau' ||
+                                  sub.tab === 'mentorat') && (
+                                  <Lock
+                                    className={`w-3 h-3 shrink-0 ${
+                                      subActive ? 'text-[#141413]' : 'text-[#F2B705]'
+                                    }`}
+                                  />
+                                )}
+                            </div>
                             <div
                               className={`text-[10px] mt-0.5 leading-snug ${
                                 subActive ? 'text-[#141413]/80 font-medium' : 'text-zinc-400'
@@ -387,13 +419,23 @@ export const Header: React.FC = () => {
                           key={sub.tab}
                           type="button"
                           onClick={() => handleNav(sub.tab)}
-                          className={`text-left px-3 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                          className={`text-left px-3 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                             subActive
                               ? 'bg-[#F2B705] text-[#141413] font-bold'
                               : 'text-white bg-white/5 hover:bg-white/10 hover:text-[#F2B705]'
                           }`}
                         >
-                          {sub.label}
+                          <span>{sub.label}</span>
+                          {!isCurrentMemberUpToDate &&
+                            (sub.tab === 'anciens' ||
+                              sub.tab === 'reseau' ||
+                              sub.tab === 'mentorat') && (
+                              <Lock
+                                className={`w-3 h-3 shrink-0 ${
+                                  subActive ? 'text-[#141413]' : 'text-[#F2B705]'
+                                }`}
+                              />
+                            )}
                         </button>
                       );
                     })}

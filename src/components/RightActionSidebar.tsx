@@ -121,10 +121,16 @@ export const RightActionSidebar: React.FC = () => {
                   <div className="text-[11px] text-[#4A4A48] dark:text-zinc-400">
                     {UNRESTRICTED_ACCESS_OVERRIDE
                       ? 'Accès libre actif'
-                      : 'Identification membre'}
+                      : 'Accès public uniquement'}
                   </div>
                 </div>
               </div>
+
+              {!UNRESTRICTED_ACCESS_OVERRIDE && (
+                <p className="text-[11px] text-[#4A4A48] dark:text-zinc-300 bg-[#FEF8E6] dark:bg-[#2a2515] border border-[#F2B705]/60 rounded-lg p-2.5 leading-relaxed">
+                  Les données exigeant une cotisation à jour (Annuaire, Mentorat, Carrières, Espace Membre, QR) sont bloquées en mode visiteur.
+                </p>
+              )}
 
               <button
                 type="button"
